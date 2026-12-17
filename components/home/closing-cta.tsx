@@ -2,8 +2,11 @@ import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import EnclaveField from './enclave-field'
 import Reveal from './reveal'
+import { Seam } from './frame'
+import Faq from '@/components/aeo/faq'
+import { HOME_FAQ } from '@/components/aeo/faq-data'
 
-export default function ClosingCta() {
+function ClosingPanel() {
   return (
     <section className="relative overflow-hidden bg-[#FAFAFA] text-[#0A0A0A]">
       <div aria-hidden className="home-grid-light pointer-events-none absolute inset-0" />
@@ -56,5 +59,16 @@ export default function ClosingCta() {
         </Reveal>
       </div>
     </section>
+  )
+}
+
+// Answers to the questions buyers ask first, just before the ask.
+export default function ClosingCta() {
+  return (
+    <>
+      <Faq id="faq" title="Questions, answered." muted="Plainly." items={HOME_FAQ} />
+      <Seam />
+      <ClosingPanel />
+    </>
   )
 }

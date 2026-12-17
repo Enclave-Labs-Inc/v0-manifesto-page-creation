@@ -416,7 +416,7 @@ function ReleaseHero() {
           data-in-view={headline.inView}
           className="scroll-reveal font-brand mt-6 max-w-[20ch] text-[clamp(2.2rem,5vw,4.4rem)] font-semibold leading-[1] tracking-[-0.045em] text-[#0A0A0A]"
         >
-          <span className="block">Search that stays in your environment.</span>
+          <span className="block">Search that stays in your environment.</span>{' '}
           <span className="block font-brand-serif text-[1.06em] font-normal italic tracking-[-0.015em] text-[#737373]">A detailed benchmark.</span>
         </h1>
 

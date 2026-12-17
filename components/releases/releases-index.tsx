@@ -11,9 +11,17 @@ type LogRow = {
   when: string
   version?: string
   title: string
+  /** One dated sentence in the HTML, so the log reads on its own without opening a report. */
+  summary: string
   keyNumber?: string
   status: 'Shipped' | 'In progress'
   href?: string
+}
+
+// The description's first sentence: the report's own one-line summary, without its numbers.
+function firstSentence(text: string) {
+  const end = text.indexOf('. ')
+  return end === -1 ? text : text.slice(0, end + 1)
 }
 
 const releaseRows: LogRow[] = releases.map((r) => ({
@@ -21,6 +29,7 @@ const releaseRows: LogRow[] = releases.map((r) => ({
   when: r.date,
   version: r.version,
   title: r.title,
+  summary: `${r.version}, released ${r.date}. ${firstSentence(r.description)}`,
   keyNumber: r.keyNumber,
   status: 'Shipped',
   href: `/releases/${r.slug}`,
@@ -33,6 +42,7 @@ const milestoneRows: LogRow[] = shipping
     key: s.title,
     when: s.when,
     title: s.title,
+    summary: s.body,
     status: s.state === 'Shipped' ? 'Shipped' : 'In progress',
   }))
 
@@ -40,7 +50,7 @@ const rows = [...releaseRows, ...milestoneRows]
 
 // Columns: date · version · title · key number · status or link. Two lines on mobile.
 const GRID =
-  'grid min-h-[72px] grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1.5 py-4 md:grid-cols-[120px_80px_minmax(0,1fr)_150px_120px] md:py-0'
+  'grid min-h-[72px] grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1.5 py-4 md:grid-cols-[120px_80px_minmax(0,1fr)_150px_120px] md:py-5'
 
 function RowCells({ row, latest }: { row: LogRow; latest: boolean }) {
   return (
@@ -58,9 +68,10 @@ function RowCells({ row, latest }: { row: LogRow; latest: boolean }) {
           </span>
         )}
       </span>
-      <p className="col-span-2 row-start-2 text-[15.5px] font-medium leading-[1.35] tracking-[-0.01em] text-[#0A0A0A] md:col-auto md:row-auto">
-        {row.title}
-      </p>
+      <div className="col-span-2 row-start-2 md:col-auto md:row-auto">
+        <p className="text-[15.5px] font-medium leading-[1.35] tracking-[-0.01em] text-[#0A0A0A]">{row.title}</p>
+        <p className="mt-1 max-w-[62ch] text-[13.5px] leading-[1.5] text-[#737373]">{row.summary}</p>
+      </div>
       <p className="hidden font-brand-mono text-[13px] tabular-nums text-[#0A0A0A] md:block">
         {row.keyNumber}
       </p>

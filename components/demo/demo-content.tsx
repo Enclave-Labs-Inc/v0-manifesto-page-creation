@@ -9,14 +9,15 @@ const BOOK_DEMO = 'https://cal.com/shashank-bhardwaj-fwmii1/30min'
 
 const rise = (i: number) => ({ '--i': i }) as CSSProperties
 
-// What the walkthrough covers, in the order it appears on screen (read from the video's own captions).
+// What the walkthrough covers, in the order it appears on screen, with the caption each chapter
+// shows (read from the video itself). The transcript below renders the captions as text.
 const CHAPTERS = [
-  'Connect sources',
-  'Read every document',
-  'Index on your storage',
-  'Ask',
-  'Trace to the passage',
-  'Audit log',
+  { title: 'Connect sources', caption: 'Point it at your tools.' },
+  { title: 'Read every document', caption: 'Scribe reads every document.' },
+  { title: 'Index on your storage', caption: 'Chunked, contextualised and indexed, on your storage.' },
+  { title: 'Ask', caption: 'Ask in plain language.' },
+  { title: 'Trace to the passage', caption: 'Every claim, traced to the exact passage.' },
+  { title: 'Audit log', caption: 'Secure by design.' },
 ]
 
 // ffprobe: duration=86.300000. Replaced by the file's real length once its metadata loads.
@@ -101,25 +102,53 @@ export default function DemoContent() {
               <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-signal" />
               Walkthrough · <span className="tabular-nums">{formatLength(seconds)}</span>
             </span>
-            <ol aria-label="What the walkthrough shows" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[#737373]">
+            <ol aria-label="Chapters" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[#737373]">
               {CHAPTERS.map((c, i) => (
-                <li key={c} className="inline-flex items-center gap-2">
+                <li key={c.title} className="inline-flex items-center gap-2">
                   {i > 0 && (
                     <span aria-hidden className="text-[#C4C4C4]">
                       /
                     </span>
                   )}
-                  {c}
+                  {c.title}
                 </li>
               ))}
             </ol>
           </div>
         </div>
 
+        {/* Transcript: the video has no voiceover, so its on-screen captions are the whole script. As text
+            here they read without playing it, for people and for anything that can't watch video. */}
+        <section aria-labelledby="transcript-title" className="home-rise mt-16 sm:mt-20" style={rise(6)}>
+          <p className="inline-flex items-center gap-2.5 font-brand-mono text-[11px] uppercase tracking-[0.22em] text-[#666666]">
+            <span aria-hidden className="h-[6px] w-[6px] bg-signal" />
+            Transcript
+          </p>
+          <h2
+            id="transcript-title"
+            className="mt-4 font-brand text-[clamp(1.4rem,2.2vw,1.8rem)] font-semibold leading-[1.15] tracking-[-0.03em] text-[#0A0A0A]"
+          >
+            What the walkthrough shows
+          </h2>
+          <ol className="mt-8 grid border-t border-[#E5E5E5] sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-3">
+            {CHAPTERS.map((c, i) => (
+              <li key={c.title} className="flex gap-4 border-b border-[#E5E5E5] py-5">
+                <span className="mt-[3px] font-brand-mono text-[11px] tabular-nums text-[#737373]">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <div>
+                  <h3 className="text-[15px] font-medium leading-[1.35] tracking-[-0.01em] text-[#0A0A0A]">{c.title}</h3>
+                  <p className="mt-1 text-[14.5px] leading-[1.55] text-[#525252]">{c.caption}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
         {/* Next step: a calm panel, one primary action. */}
         <div
           className="home-rise mt-20 grid items-center gap-8 rounded-[16px] border border-[#E5E5E5] bg-white p-8 sm:mt-24 sm:p-10 lg:grid-cols-[1fr_auto]"
-          style={rise(6)}
+          style={rise(7)}
         >
           <div>
             <h2 className="font-brand text-[clamp(1.6rem,2.6vw,2.2rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-[#0A0A0A]">
