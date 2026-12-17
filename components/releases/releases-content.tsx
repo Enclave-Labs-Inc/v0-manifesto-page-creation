@@ -6,8 +6,8 @@ import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 
 const CAL_URL = 'https://cal.com/shashank-bhardwaj-fwmii1/30min'
 
-// Per-element reveal on viewport entry. Re-fires on scroll up + down.
-function useReveal<T extends HTMLElement>() {
+// Per-element reveal on viewport entry. Re-fires on scroll up + down unless `once`.
+function useReveal<T extends HTMLElement>({ once = false }: { once?: boolean } = {}) {
   const ref = useRef<T | null>(null)
   const [inView, setInView] = useState(false)
 
@@ -19,12 +19,15 @@ function useReveal<T extends HTMLElement>() {
       return
     }
     const observer = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
+      ([entry]) => {
+        setInView(entry.isIntersecting)
+        if (once && entry.isIntersecting) observer.disconnect()
+      },
       { threshold: 0.18, rootMargin: '0px 0px -8% 0px' },
     )
     observer.observe(node)
     return () => observer.disconnect()
-  }, [])
+  }, [once])
 
   return { ref, inView }
 }
@@ -73,41 +76,26 @@ function SectionShell({
       className={`relative overflow-hidden ${
         isDark
           ? 'bg-[oklch(0.095_0_0)] text-[#E8E9EC]'
-          : 'bg-[oklch(0.965_0_0)] text-[#0a0b0d]'
+          : 'bg-[#FAFAFA] text-[#0a0b0d]'
       }`}
     >
-      <div className="relative mx-auto max-w-[1320px] px-6 py-[clamp(4.5rem,8vw,7rem)] sm:px-10 lg:px-14">
+      <div className="relative mx-auto max-w-[1240px] px-5 py-[clamp(4.5rem,8vw,7rem)] sm:px-10">
         <div
           ref={head.ref}
           data-in-view={head.inView}
-          className={`scroll-reveal inline-flex items-center gap-2.5 rounded-full border px-3.5 py-1.5 backdrop-blur-md ${
-            isDark
-              ? 'border-[oklch(1_0_0/0.15)] bg-[oklch(1_0_0/0.06)]'
-              : 'border-[oklch(0.86_0_0/0.9)] bg-[oklch(1_0_0/0.65)]'
+          className={`scroll-reveal inline-flex items-center gap-2.5 font-brand-mono text-[11px] uppercase tracking-[0.22em] ${
+            isDark ? 'text-[#A1A1A1]' : 'text-[#666666]'
           }`}
         >
+          {/* Standard site eyebrow: 6px signal square + mono label, no pill. */}
+          <span aria-hidden className="h-[6px] w-[6px] bg-signal" />
           {marker && (
             <>
-              <span
-                className={`font-mono text-[11px] tracking-[0.14em] ${
-                  isDark ? 'text-[#9499A6]' : 'text-[#5E636F]'
-                }`}
-              >
-                {marker}
-              </span>
-              <span
-                className={`h-[10px] w-px ${isDark ? 'bg-[oklch(1_0_0/0.2)]' : 'bg-[#C7CCD4]'}`}
-                aria-hidden
-              />
+              <span>{marker}</span>
+              <span aria-hidden>·</span>
             </>
           )}
-          <span
-            className={`font-mono text-[11px] tracking-[0.14em] ${
-              isDark ? 'text-[#E4E7EC]' : 'text-[#2E3238]'
-            }`}
-          >
-            {eyebrow.toUpperCase()}
-          </span>
+          <span>{eyebrow}</span>
         </div>
 
         <div className="mt-10">{children}</div>
@@ -128,8 +116,8 @@ function Headline({
   return (
     <Reveal
       as="h2"
-      className={`font-display max-w-[24ch] text-[clamp(1.8rem,3.8vw,3rem)] font-normal leading-[1.08] tracking-[-0.02em] ${
-        theme === 'dark' ? 'text-[#F4F5F7]' : 'text-[#050608]'
+      className={`font-brand max-w-[24ch] text-[clamp(1.8rem,3.8vw,3rem)] font-semibold leading-[1.04] tracking-[-0.04em] [&>span]:font-brand-serif [&>span]:text-[1.06em] [&>span]:font-normal [&>span]:italic [&>span]:tracking-[-0.015em] ${
+        theme === 'dark' ? 'text-[#F4F5F7]' : 'text-[#0A0A0A]'
       } ${className}`}
     >
       {children}
@@ -161,13 +149,13 @@ function P({
 function strongCls(theme: Theme) {
   return theme === 'dark'
     ? 'font-medium text-[#F4F5F7]'
-    : 'font-medium text-[#050608]'
+    : 'font-medium text-[#0A0A0A]'
 }
 
 function accentCls(theme: Theme) {
   return theme === 'dark'
-    ? 'font-medium text-[oklch(0.74_0.14_162)]'
-    : 'font-medium text-[oklch(0.5_0.12_162)]'
+    ? 'font-medium text-signal'
+    : 'font-medium text-signal-ink'
 }
 
 function Figure({
@@ -223,21 +211,21 @@ function StatTable({
   align?: ('left' | 'right')[]
 }) {
   const isDark = theme === 'dark'
-  const { ref, inView } = useReveal<HTMLDivElement>()
+  const { ref, inView } = useReveal<HTMLDivElement>({ once: true })
   const colAlign = (i: number) => align?.[i] ?? (i === 0 ? 'left' : 'right')
 
   return (
     <div
       ref={ref}
       data-in-view={inView}
-      className={`scroll-reveal overflow-hidden rounded-xl border ${
+      className={`group scroll-reveal overflow-hidden rounded-xl border ${
         isDark ? 'border-[#23262C]' : 'border-[#E0E3E8]'
       }`}
     >
       <div className="overflow-x-auto">
         <table className="w-full min-w-[460px] border-collapse text-left">
           <thead>
-            <tr className={isDark ? 'bg-[oklch(0.13_0_0)]' : 'bg-[oklch(0.965_0_0)]'}>
+            <tr className={isDark ? 'bg-[oklch(0.13_0_0)]' : 'bg-[#FAFAFA]'}>
               {head.map((h, i) => (
                 <th
                   key={i}
@@ -252,7 +240,12 @@ function StatTable({
           </thead>
           <tbody>
             {rows.map((row, r) => (
-              <tr key={r}>
+              // Rows follow the table in once, 50ms apart; reduced motion shows them as-is.
+              <tr
+                key={r}
+                className="motion-safe:translate-y-1.5 motion-safe:opacity-0 motion-safe:transition-[opacity,transform] motion-safe:duration-[280ms] motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:group-data-[in-view=true]:translate-y-0 motion-safe:group-data-[in-view=true]:opacity-100"
+                style={{ transitionDelay: `${120 + r * 50}ms` }}
+              >
                 {row.map((cell, c) => (
                   <td
                     key={c}
@@ -327,8 +320,8 @@ function ProveItem({ theme, children }: { theme: Theme; children: React.ReactNod
       <span
         className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${
           isDark
-            ? 'bg-[oklch(0.2_0.05_162)] text-[oklch(0.78_0.14_162)]'
-            : 'bg-[oklch(0.93_0.05_162)] text-[oklch(0.5_0.12_162)]'
+            ? 'bg-[oklch(1_0_0/0.08)] text-[#E4E7EC]'
+            : 'bg-[#F0F1F3] text-[#3D414A]'
         }`}
       >
         <Check className="h-3.5 w-3.5" strokeWidth={2.4} />
@@ -381,7 +374,7 @@ function ReleaseHero() {
   const meta = useReveal<HTMLDivElement>()
 
   return (
-    <section className="relative overflow-hidden bg-[oklch(0.965_0_0)] text-[#050608]">
+    <section className="relative overflow-hidden bg-[#FAFAFA] text-[#0A0A0A]">
       {/* Radial mesh — same warm morning-mist palette used on the landing
           hero, so the document opens into the same visual world. */}
       <div
@@ -393,14 +386,14 @@ function ReleaseHero() {
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_100%_10%,oklch(0.92_0.02_75/0.18)_0%,transparent_55%)]"
       />
 
-      <div className="relative z-[1] mx-auto max-w-[1440px] px-5 pb-[clamp(3.5rem,6vw,5rem)] pt-[clamp(6rem,11vw,9rem)] sm:px-10 lg:px-14">
+      <div className="relative z-[1] mx-auto max-w-[1240px] px-5 pb-[clamp(3.5rem,6vw,5rem)] pt-[132px] sm:px-10 sm:pt-[156px]">
         <div className="mb-10">
           <Link
             href="/releases"
-            className="group inline-flex items-center gap-2 text-[12px] font-medium tracking-[-0.005em] text-[#5E636F] transition-colors duration-200 hover:text-[#050608]"
+            className="group inline-flex items-center gap-2 text-[12px] font-medium tracking-[-0.005em] text-[#5E636F] transition-[color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] [@media(hover:hover)]:hover:text-[#0A0A0A]"
           >
             <ArrowLeft
-              className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-0.5"
+              className="h-3.5 w-3.5 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)]:group-hover:-translate-x-0.5"
               strokeWidth={2}
             />
             All releases
@@ -410,20 +403,21 @@ function ReleaseHero() {
         <div
           ref={eyebrow.ref}
           data-in-view={eyebrow.inView}
-          className="scroll-reveal inline-flex items-center gap-2.5 rounded-full border border-[oklch(0.86_0_0/0.9)] bg-[oklch(1_0_0/0.65)] px-3.5 py-1.5 backdrop-blur-md"
+          className="scroll-reveal inline-flex items-center gap-2.5 font-brand-mono text-[11px] uppercase tracking-[0.22em] text-[#666666]"
         >
-          <span className="font-mono text-[11px] tracking-[0.14em] text-[#5E636F]">v0.0.1</span>
-          <span className="h-[10px] w-px bg-[#C7CCD4]" aria-hidden />
-          <span className="font-mono text-[11px] tracking-[0.14em] text-[#2E3238]">27 MAY 2026</span>
+          <span aria-hidden className="h-[6px] w-[6px] bg-signal" />
+          <span>v0.0.1</span>
+          <span aria-hidden>·</span>
+          <span>27 May 2026</span>
         </div>
 
         <h1
           ref={headline.ref}
           data-in-view={headline.inView}
-          className="scroll-reveal font-display mt-6 max-w-[20ch] text-[clamp(2.2rem,5vw,4.4rem)] font-normal leading-[1.04] tracking-[-0.02em] text-[#050608]"
+          className="scroll-reveal font-brand mt-6 max-w-[20ch] text-[clamp(2.2rem,5vw,4.4rem)] font-semibold leading-[1] tracking-[-0.045em] text-[#0A0A0A]"
         >
           <span className="block">Search that stays in your environment.</span>
-          <span className="block text-[#3A3D43]">A detailed benchmark.</span>
+          <span className="block font-brand-serif text-[1.06em] font-normal italic tracking-[-0.015em] text-[#737373]">A detailed benchmark.</span>
         </h1>
 
         <p
@@ -445,7 +439,7 @@ function ReleaseHero() {
           {['Benchmark', 'Retrieval engine', 'Part 1'].map((t) => (
             <span
               key={t}
-              className="inline-flex items-center rounded-full border border-[#D6DAE1] bg-white/70 px-3 py-1 font-mono text-[10.5px] tracking-[0.14em] text-[#3D414A] backdrop-blur-sm"
+              className="inline-flex items-center rounded-full border border-[#D6DAE1] bg-white/70 px-3 py-1 font-brand-mono text-[10.5px] tracking-[0.14em] text-[#3D414A] backdrop-blur-sm"
             >
               {t.toUpperCase()}
             </span>
@@ -459,7 +453,7 @@ function ReleaseHero() {
         >
           <Link
             href="/manifesto"
-            className="text-[12px] font-medium tracking-[-0.005em] text-[#3D414A] transition-colors duration-200 hover:text-[#050608]"
+            className="signal-link inline-block text-[12px] font-medium tracking-[-0.005em] text-[#3D414A] transition-[color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] [@media(hover:hover)]:hover:text-[#0A0A0A]"
           >
             Read the manifesto →
           </Link>
@@ -468,7 +462,7 @@ function ReleaseHero() {
         <div
           ref={meta.ref}
           data-in-view={meta.inView}
-          className="scroll-reveal mt-12 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[10.5px] tracking-[0.14em] text-[#5E636F]"
+          className="scroll-reveal mt-12 flex flex-wrap items-center gap-x-5 gap-y-2 font-brand-mono text-[10.5px] tracking-[0.14em] text-[#5E636F]"
         >
           {['FiQA-2018 (BEIR)', '1M-CHUNK SYNTHETIC CORPUS', 'REAL AWS S3'].map(
             (m, i, arr) => (
@@ -497,7 +491,7 @@ export default function ReleasesContent() {
         <Headline theme="light">
           Five tests. Public data,
           <br className="hidden md:block" />
-          <span className="text-[#7F848F]">synthetic scale, and real S3.</span>
+          <span className="text-[#737373]">synthetic scale, and real S3.</span>
         </Headline>
 
         <div className="mt-10">
@@ -545,7 +539,7 @@ export default function ReleasesContent() {
             {['ef = 200', 'M = 16', 'top_k = 20', 'dim = 768'].map((c) => (
               <span
                 key={c}
-                className="inline-flex items-center rounded-md border border-[#D6DAE1] bg-white px-2.5 py-1 font-mono text-[11px] font-bold tracking-[-0.01em] text-[#3D414A]"
+                className="inline-flex items-center rounded-md border border-[#D6DAE1] bg-white px-2.5 py-1 font-brand-mono text-[11px] font-bold tracking-[-0.01em] text-[#3D414A]"
               >
                 {c}
               </span>
@@ -558,7 +552,7 @@ export default function ReleasesContent() {
             pipeline, so the test uses no external model API. Public datasets
             from the BEIR benchmark suite. The harness lives in our repository
             under{' '}
-            <span className="font-mono text-[13px] text-[#3D414A]">
+            <span className="font-brand-mono text-[13px] text-[#3D414A]">
               benchmarks/
             </span>
             , and every number here is generated directly from its JSON output.
@@ -573,15 +567,17 @@ export default function ReleasesContent() {
         <Headline theme="light">
           The numbers that
           <br className="hidden md:block" />
-          <span className="text-[#7F848F]">came out of the tests.</span>
+          <span className="text-[#737373]">came out of the tests.</span>
         </Headline>
 
         <div className="mt-10 grid gap-x-12 gap-y-0 border-t border-[#D6DAE1] lg:grid-cols-2">
           <div className="border-b border-[#D6DAE1] py-7 lg:pr-10">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7F848F]">
+            {/* The one number this release is about: the 6px square is the only red mark in the results grid. */}
+            <p className="inline-flex items-center gap-2 font-brand-mono text-[10px] uppercase tracking-[0.18em] text-[#737373]">
+              <span aria-hidden className="h-1.5 w-1.5 bg-signal" />
               Storage I/O
             </p>
-            <p className="mt-3 text-[clamp(1.8rem,3vw,2.6rem)] font-bold tracking-[-0.03em] text-[#050608]">
+            <p className="mt-3 text-[clamp(1.8rem,3vw,2.6rem)] font-bold tracking-[-0.03em] text-[#0A0A0A]">
               ~13 KB / query
             </p>
             <p className="mt-3 max-w-[54ch] text-[14px] leading-[1.7] text-[#50545B]">
@@ -591,10 +587,10 @@ export default function ReleasesContent() {
           </div>
 
           <div className="border-b border-[#D6DAE1] py-7 lg:pl-10">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7F848F]">
+            <p className="font-brand-mono text-[10px] uppercase tracking-[0.18em] text-[#7F848F]">
               Edge cache
             </p>
-            <p className="mt-3 text-[clamp(1.8rem,3vw,2.6rem)] font-bold tracking-[-0.03em] text-[#050608]">
+            <p className="mt-3 text-[clamp(1.8rem,3vw,2.6rem)] font-bold tracking-[-0.03em] text-[#0A0A0A]">
               52,835 ms → 0.96 ms
             </p>
             <p className="mt-3 max-w-[54ch] text-[14px] leading-[1.7] text-[#50545B]">
@@ -604,10 +600,10 @@ export default function ReleasesContent() {
           </div>
 
           <div className="border-b border-[#D6DAE1] py-7 lg:pr-10">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7F848F]">
+            <p className="font-brand-mono text-[10px] uppercase tracking-[0.18em] text-[#7F848F]">
               Warm latency
             </p>
-            <p className="mt-3 text-[clamp(1.8rem,3vw,2.6rem)] font-bold tracking-[-0.03em] text-[#050608]">
+            <p className="mt-3 text-[clamp(1.8rem,3vw,2.6rem)] font-bold tracking-[-0.03em] text-[#0A0A0A]">
               p99 1.87 ms
             </p>
             <p className="mt-3 max-w-[54ch] text-[14px] leading-[1.7] text-[#50545B]">
@@ -618,10 +614,10 @@ export default function ReleasesContent() {
           </div>
 
           <div className="border-b border-[#D6DAE1] py-7 lg:pl-10">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7F848F]">
+            <p className="font-brand-mono text-[10px] uppercase tracking-[0.18em] text-[#7F848F]">
               Retrieval quality
             </p>
-            <p className="mt-3 text-[clamp(1.8rem,3vw,2.6rem)] font-bold tracking-[-0.03em] text-[#050608]">
+            <p className="mt-3 text-[clamp(1.8rem,3vw,2.6rem)] font-bold tracking-[-0.03em] text-[#0A0A0A]">
               0.497 Recall@20
             </p>
             <p className="mt-3 max-w-[54ch] text-[14px] leading-[1.7] text-[#50545B]">
@@ -632,10 +628,10 @@ export default function ReleasesContent() {
           </div>
 
           <div className="border-b border-[#D6DAE1] py-7 lg:col-span-2">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7F848F]">
+            <p className="font-brand-mono text-[10px] uppercase tracking-[0.18em] text-[#7F848F]">
               Claim retired
             </p>
-            <p className="mt-3 text-[clamp(1.5rem,2.5vw,2.2rem)] font-bold tracking-[-0.03em] text-[#050608]">
+            <p className="mt-3 text-[clamp(1.5rem,2.5vw,2.2rem)] font-bold tracking-[-0.03em] text-[#0A0A0A]">
               No measurable recall advantage from during-search permission filtering.
             </p>
             <p className="mt-3 max-w-[72ch] text-[14px] leading-[1.7] text-[#50545B]">

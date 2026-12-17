@@ -4,3 +4,4 @@ export const PLATFORM_URL = (process.env.NEXT_PUBLIC_PLATFORM_URL ?? 'https://on
 
 export const WAITLIST_URL = `${PLATFORM_URL}/waitlist`
 export const SIGN_IN_URL = `${PLATFORM_URL}/login`
+export const GITHUB_URL = 'https://github.com/Enclave-Labs-Inc/Ontos'

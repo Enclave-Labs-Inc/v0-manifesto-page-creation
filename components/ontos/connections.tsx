@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react'
 import { FileText, GitMerge, History, Plus } from 'lucide-react'
-import { ENTITY, type EntityType } from './entity'
-import { useReveal } from './use-reveal'
+import Reveal, { SectionHeading } from '@/components/home/reveal'
+import { useInView } from '@/components/home/use-in-view'
+import type { EntityType } from './entity'
 
 type Span = string | { t: string; type: EntityType }
 
@@ -87,132 +88,123 @@ const STEP_MS = 5200
 export default function Connections() {
   const [step, setStep] = useState(0)
   const [auto, setAuto] = useState(true)
-  const head = useReveal<HTMLDivElement>()
-  const body = useReveal<HTMLDivElement>(0.15)
+  const [ref, inView] = useInView<HTMLDivElement>({ once: false })
 
   useEffect(() => {
-    if (!auto || !body.inView) return
+    if (!auto || !inView) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const t = window.setTimeout(() => setStep((s) => (s + 1) % sources.length), STEP_MS)
     return () => window.clearTimeout(t)
-  }, [step, auto, body.inView])
+  }, [step, auto, inView])
 
   const visible = rels.filter((r) => r.added <= step)
+  const choose = (i: number) => {
+    setAuto(false)
+    setStep(i)
+  }
 
   return (
-    <section id="connections" className="relative scroll-mt-16 overflow-hidden bg-white text-[#050608]">
-      <div className="mx-auto max-w-[1440px] px-5 py-[clamp(6rem,12vw,10rem)] sm:px-10 lg:px-14">
-        <div ref={head.ref} data-in-view={head.inView} className="scroll-reveal max-w-[760px]">
-          <h2 className="font-display text-[clamp(2rem,3.6vw,3.4rem)] font-normal leading-[1.05] tracking-[-0.025em]">
-            Every new document joins the same graph.
-          </h2>
-          <p className="mt-6 max-w-[56ch] text-[17px] leading-[1.65] text-[#55585D]">
-            Names resolve across sources, so relationships form on their own. When a newer document changes a
-            fact, the old one is closed, not lost.
-          </p>
-        </div>
+    <section id="connections" className="scroll-mt-20 bg-white py-28 text-[#0A0A0A] sm:py-36">
+      <div className="mx-auto max-w-[1240px] px-5 sm:px-10">
+        <SectionHeading
+          eyebrow="Ingestion"
+          title="Every new document"
+          muted="joins the same graph."
+          body="Names resolve across sources, so relationships form on their own. When a newer document changes a fact, the old one is closed, not lost."
+        />
 
-        <div ref={body.ref} data-in-view={body.inView} className="scroll-reveal mt-16 grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-10">
-          {/* Sources */}
-          <div className="flex flex-col gap-3">
-            <div className="flex gap-2 lg:hidden" role="group" aria-label="Choose a document">
-              {sources.map((src, i) => (
-                <button
-                  key={src.id}
-                  type="button"
-                  aria-pressed={i === step}
-                  onClick={() => {
-                    setAuto(false)
-                    setStep(i)
-                  }}
-                  className={`flex-1 rounded-full px-3 py-2 text-[12px] transition-colors ${
-                    i === step ? 'bg-[#050608] text-white' : 'bg-[#F0F0EC] text-[#3A3D45]'
-                  }`}
-                >
-                  {src.kind.split(' · ')[0]} · {src.title.split(' ')[0]}
-                </button>
-              ))}
-            </div>
-            {sources.map((src, i) => {
-              const active = i === step
-              const read = i <= step
-              return (
-                <button
-                  key={src.id}
-                  type="button"
-                  onClick={() => {
-                    setAuto(false)
-                    setStep(i)
-                  }}
-                  aria-pressed={active}
-                  className={`relative overflow-hidden rounded-[12px] border p-5 text-left transition-[border-color,background-color,box-shadow] duration-300 ${
-                    active ? '' : 'hidden lg:block'
-                  } ${
-                    active
-                      ? 'border-[#D8DAE0] bg-[#FAFAF8] shadow-[0_20px_50px_-30px_oklch(0.35_0.08_265/0.45)]'
-                      : 'border-[#ECECE8] bg-white hover:border-[#D8DAE0]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <span
-                        className="flex h-8 w-8 items-center justify-center rounded-[8px]"
-                        style={{ background: `color-mix(in oklch, ${ENTITY.Filing} ${read ? 16 : 6}%, white)` }}
-                      >
-                        <FileText className="h-4 w-4" style={{ color: read ? ENTITY.Filing : '#6A6D72' }} />
-                      </span>
-                      <div>
-                        <p className="text-[14px] font-semibold tracking-[-0.01em]">{src.title}</p>
-                        <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#6A6D72]">{src.kind}</p>
+        <Reveal delay={120} className="mt-16">
+          <div ref={ref} className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-10">
+            {/* Sources */}
+            <div className="flex min-w-0 flex-col gap-3">
+              <div className="flex gap-2 lg:hidden" role="group" aria-label="Choose a document">
+                {sources.map((src, i) => (
+                  <button
+                    key={src.id}
+                    type="button"
+                    aria-pressed={i === step}
+                    onClick={() => choose(i)}
+                    className={`h-9 min-w-0 flex-1 truncate rounded-full border px-2 font-brand-mono text-[11px] uppercase tracking-[0.1em] transition-[transform,background-color,border-color,color] duration-150 ease-out active:scale-[0.97] ${
+                      i === step ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white' : 'border-[#E5E5E5] bg-white text-[#525252]'
+                    }`}
+                  >
+                    {src.kind.split(' · ')[0]} · {src.title.split(' ')[0]}
+                  </button>
+                ))}
+              </div>
+              {sources.map((src, i) => {
+                const active = i === step
+                const read = i <= step
+                return (
+                  <button
+                    key={src.id}
+                    type="button"
+                    onClick={() => choose(i)}
+                    aria-pressed={active}
+                    className={`relative overflow-hidden rounded-[16px] border p-5 text-left transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out active:scale-[0.97] sm:p-6 ${
+                      active ? '' : 'hidden lg:block'
+                    } ${
+                      active
+                        ? 'border-[#D4D4D4] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04),0_24px_60px_-30px_rgb(10_20_30/0.25)]'
+                        : 'border-[#E5E5E5] bg-[#FAFAFA] [@media(hover:hover)]:hover:border-[#D4D4D4]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="flex h-8 shrink-0 w-8 items-center justify-center rounded-[8px] border border-[#E5E5E5] bg-white">
+                          <FileText className={`h-4 w-4 ${read ? 'text-[#0A0A0A]' : 'text-[#A1A1A1]'}`} strokeWidth={1.75} />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-[14px] font-semibold tracking-[-0.01em]">{src.title}</p>
+                          <p className="font-brand-mono text-[11px] uppercase tracking-[0.14em] text-[#737373]">{src.kind}</p>
+                        </div>
                       </div>
+                      <span className="inline-flex shrink-0 items-center gap-2 font-brand-mono text-[11px] uppercase tracking-[0.18em] text-[#737373]">
+                        {active && <span aria-hidden className="signal-dot" />}
+                        {active ? 'Reading' : read ? 'Read' : 'Queued'}
+                      </span>
                     </div>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#6A6D72]">
-                      {active ? 'Reading' : read ? 'Read' : 'Queued'}
-                    </span>
-                  </div>
 
-                  {active && (
-                    <p key={step} className="ontos-swap mt-4 text-[14px] leading-[1.75] text-[#3A3D45]">
-                      {src.excerpt.map((part, j) =>
-                        typeof part === 'string' ? (
-                          <span key={j}>{part}</span>
-                        ) : (
-                          <mark
-                            key={j}
-                            className="ontos-mark rounded-[4px] px-1 py-px text-[#050608]"
-                            style={{
-                              background: `color-mix(in oklch, ${ENTITY[part.type]} 16%, white)`,
-                              boxShadow: `inset 0 -2px 0 ${ENTITY[part.type]}`,
-                              animationDelay: `${200 + j * 70}ms`,
-                            }}
-                            title={part.type}
-                          >
-                            {part.t}
-                          </mark>
-                        ),
-                      )}
-                    </p>
-                  )}
+                    {active && (
+                      <p key={step} className="ontos-swap mt-4 text-[14px] leading-[1.8] text-[#525252]">
+                        {src.excerpt.map((part, j) =>
+                          typeof part === 'string' ? (
+                            <span key={j}>{part}</span>
+                          ) : (
+                            <mark
+                              key={j}
+                              className="ontos-mark rounded-[4px] bg-[#F0F0F0] px-1 py-px text-[#0A0A0A] shadow-[inset_0_-1.5px_0_#0A0A0A]"
+                              style={{ animationDelay: `${200 + j * 60}ms` }}
+                              title={part.type}
+                            >
+                              {part.t}
+                            </mark>
+                          ),
+                        )}
+                      </p>
+                    )}
 
-                  {active && auto && (
-                    <span
-                      key={`bar-${step}`}
-                      aria-hidden
-                      className="ontos-progress absolute inset-x-0 bottom-0 h-[2px] origin-left"
-                      style={{ background: ENTITY.Company, animationDuration: `${STEP_MS}ms` }}
-                    />
-                  )}
-                </button>
-              )
-            })}
-          </div>
+                    {active && auto && (
+                      <span
+                        key={`bar-${step}`}
+                        aria-hidden
+                        className="ontos-progress absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[#0A0A0A]"
+                        style={{ animationDuration: `${STEP_MS}ms` }}
+                      />
+                    )}
+                  </button>
+                )
+              })}
+            </div>
 
-          {/* The graph so far */}
-          <div className="relative overflow-hidden rounded-[14px] bg-[oklch(0.975_0.004_265)]">
-            <div className="relative p-5 sm:p-7">
-              <p className="text-[13px] text-[#50545B]">The graph so far</p>
+            {/* The graph so far */}
+            <div className="min-w-0 rounded-[16px] border border-[#E5E5E5] bg-[#FAFAFA] p-5 sm:p-7">
+              <div className="flex items-center justify-between gap-4">
+                <p className="font-brand-mono text-[11px] uppercase tracking-[0.22em] text-[#737373]">The graph so far</p>
+                <p className="font-brand-mono text-[11px] text-[#737373]">{visible.length} facts</p>
+              </div>
 
-              <ul className="mt-4 divide-y divide-[oklch(0.2_0_0/0.07)]">
+              <ul className="mt-4 divide-y divide-[#E5E5E5]">
                 {visible.map((r) => {
                   const isNew = r.added === step
                   const closed = r.closed !== undefined && r.closed <= step
@@ -220,21 +212,23 @@ export default function Connections() {
                   return (
                     <li
                       key={`${r.s}-${r.p}-${r.o}`}
-                      className={`${isNew ? 'ontos-swap' : ''} flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 transition-opacity duration-500 ${
+                      className={`${isNew ? 'ontos-swap' : ''} flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 transition-opacity duration-300 ${
                         closed ? 'opacity-55' : ''
                       }`}
                     >
-                      <span className={`text-[13.5px] ${closed ? 'text-[#6A6D72] line-through decoration-[#6A6D72]' : ''}`}>
-                        {r.s} <span className="font-mono text-[11px] text-[#6A6D72]">{r.p}</span> {r.o}
+                      <span className={`min-w-0 text-[13.5px] [overflow-wrap:anywhere] ${closed ? 'text-[#737373] line-through decoration-[#A1A1A1]' : ''}`}>
+                        {r.s} <span className="font-brand-mono text-[11px] text-[#737373]">{r.p}</span> {r.o}
                       </span>
                       <span className="flex items-center gap-2">
-                        {r.note && (justClosed || (isNew && r.closed === undefined)) &&<span className="text-[12px] text-[#6A6D72]">{r.note}</span>}
+                        {r.note && (justClosed || (isNew && r.closed === undefined)) && (
+                          <span className="text-[12px] text-[#737373]">{r.note}</span>
+                        )}
                         {justClosed ? (
-                          <Badge icon={<History className="h-3 w-3" />} color={ENTITY.Person} label="Superseded" />
+                          <Badge icon={<History className="h-3 w-3" />} label="Superseded" tone="muted" />
                         ) : isNew && r.linked !== undefined ? (
-                          <Badge icon={<GitMerge className="h-3 w-3" />} color={ENTITY.Model} label="Linked" />
+                          <Badge icon={<GitMerge className="h-3 w-3" />} label="Linked" tone="signal" />
                         ) : isNew && step > 0 ? (
-                          <Badge icon={<Plus className="h-3 w-3" />} color={ENTITY.Filing} label="New" />
+                          <Badge icon={<Plus className="h-3 w-3" />} label="New" tone="outline" />
                         ) : null}
                       </span>
                     </li>
@@ -243,19 +237,25 @@ export default function Connections() {
               </ul>
             </div>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   )
 }
 
-function Badge({ icon, color, label }: { icon: React.ReactNode; color: string; label: string }) {
+// A link across documents is the thing this section is about, so it alone carries the signal tint.
+const BADGE = {
+  signal: 'bg-signal-tint text-signal-ink',
+  outline: 'border border-[#E5E5E5] bg-white text-[#525252]',
+  muted: 'bg-[#F0F0F0] text-[#737373]',
+}
+
+function Badge({ icon, label, tone }: { icon: React.ReactNode; label: string; tone: keyof typeof BADGE }) {
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#050608]"
-      style={{ background: `color-mix(in oklch, ${color} 18%, white)` }}
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-brand-mono text-[11px] uppercase tracking-[0.12em] ${BADGE[tone]}`}
     >
-      <span style={{ color }}>{icon}</span>
+      {icon}
       {label}
     </span>
   )

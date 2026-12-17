@@ -73,11 +73,11 @@ return (
           </h1>
 
           <p className="landing-reveal landing-reveal-body mt-8 max-w-[760px] text-[18px] font-normal leading-[1.4] tracking-[-0.015em] text-[#0A0C10] sm:mt-10 sm:text-[22px]">
-            The answer engine for your company.
+            Ask your company anything.
           </p>
 
           <p className="landing-reveal landing-reveal-body mt-3 max-w-[760px] text-[14px] leading-[1.55] tracking-[-0.005em] text-[#4A4E57] sm:mt-4 sm:text-[16px]">
-            <span className="sm:whitespace-nowrap">Grounded in every system your team already uses, and bound by every permission they already have.</span>
+            Enclave finds the answer from the tools your team already uses, and only shows you what you&rsquo;re allowed to see.
           </p>
 
           <div className="landing-reveal landing-reveal-actions mt-8 sm:mt-10">

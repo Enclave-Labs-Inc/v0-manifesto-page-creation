@@ -1,37 +1,29 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { RefreshCw, GitBranch, Server } from 'lucide-react'
 
 const providers = [
-  { name: 'OpenAI', detail: 'GPT-5, GPT-4o' },
-  { name: 'Anthropic', detail: 'Claude Opus 4.7, Sonnet 5' },
-  { name: 'Google Gemini', detail: 'Gemini 2.5 Pro, Flash' },
-  { name: 'Meta Llama', detail: 'Llama 3.3 on your GPUs' },
-  { name: 'Mistral', detail: 'Mistral Large 2, Codestral' },
-  { name: 'Cohere', detail: 'Command R+, Rerank' },
-  { name: 'Your local model', detail: 'Fine-tuned, self-hosted' },
+  'OpenAI',
+  'Anthropic',
+  'Google Gemini',
+  'Meta Llama',
+  'Mistral',
+  'Cohere',
 ]
 
-const capabilities = [
-  {
-    icon: RefreshCw,
-    title: 'Swap',
-    body: 'Point to any provider. One config change. Zero downtime for your team.',
-  },
-  {
-    icon: GitBranch,
-    title: 'Route per team',
-    body: 'Compliance on Anthropic. Engineering on Llama. All from the same control plane.',
-  },
-  {
-    icon: Server,
-    title: 'Self-host',
-    body: 'Run open weights on your own GPUs when outbound traffic is not an option.',
-  },
+// Pre-computed scatter positions (deterministic to avoid hydration mismatch).
+// Each chip has a fixed slot on the canvas and a slight rotation.
+const chipLayout = [
+  { name: 'OpenAI',        top: '18%', left: '10%', rotate: -6 },
+  { name: 'Anthropic',     top: '22%', left: '68%', rotate: 5 },
+  { name: 'Google Gemini', top: '58%', left: '7%',  rotate: 3 },
+  { name: 'Meta Llama',    top: '70%', left: '72%', rotate: -4 },
+  { name: 'Mistral',       top: '12%', left: '38%', rotate: -2 },
+  { name: 'Cohere',        top: '78%', left: '35%', rotate: 7 },
 ]
 
-const CYCLE_MS = 1800
+const CYCLE_MS = 2000
+const SPRING = 'cubic-bezier(0.5, 0, 0.6, 1.16)'
 
 function useReveal<T extends HTMLElement>() {
   const ref = useRef<T | null>(null)
@@ -62,9 +54,7 @@ function useReveal<T extends HTMLElement>() {
 
 export default function AnyModel() {
   const header = useReveal<HTMLDivElement>()
-  const left = useReveal<HTMLDivElement>()
   const card = useReveal<HTMLDivElement>()
-
   const [activeIdx, setActiveIdx] = useState(0)
 
   useEffect(() => {
@@ -80,9 +70,11 @@ export default function AnyModel() {
     return () => clearInterval(id)
   }, [card.inView])
 
+  const activeName = providers[activeIdx]
+
   return (
     <section className="relative overflow-hidden bg-white text-[#111214]">
-      <div className="mx-auto w-full max-w-[1440px] px-6 pt-20 pb-20 sm:px-10 lg:px-14 lg:pt-24 lg:pb-24">
+      <div className="mx-auto w-full max-w-[1440px] px-6 pt-16 pb-16 sm:px-10 lg:px-14 lg:pt-20 lg:pb-20">
         <div
           ref={header.ref}
           data-in-view={header.inView}
@@ -93,138 +85,104 @@ export default function AnyModel() {
           </p>
 
           <h2 className="mt-5 font-display text-[clamp(1.75rem,3.4vw,3.2rem)] font-normal leading-[1.1] tracking-[-0.025em]">
-            <span className="block md:whitespace-nowrap">
-              Use the model your company trusts.
-            </span>
-            <span className="block text-[#6A6D72] md:whitespace-nowrap">
-              Switch when the frontier moves.
-            </span>
+            <span className="block">Works with the model you already trust.</span>
           </h2>
         </div>
 
-        <div className="mt-12 grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-20">
+        <div
+          ref={card.ref}
+          data-in-view={card.inView}
+          className="scroll-reveal mt-10"
+          style={{ transitionDelay: '140ms' }}
+        >
+          {/* Bento card: scattered chip backdrop + fixed center overlay */}
           <div
-            ref={left.ref}
-            data-in-view={left.inView}
-            className="scroll-reveal"
-            style={{ transitionDelay: '120ms' }}
+            className="relative mx-auto aspect-[16/9] w-full max-w-[1040px] overflow-hidden rounded-[14px] border border-[#E6E6E1] bg-[#FAFAF5]"
           >
-            <ul className="divide-y divide-[#EDEDE8] border-y border-[#EDEDE8]">
-              {capabilities.map((cap, idx) => {
-                const Icon = cap.icon
-                return (
-                  <li
-                    key={cap.title}
-                    data-in-view={left.inView}
-                    className="scroll-reveal flex items-start gap-5 py-6"
-                    style={{ transitionDelay: `${200 + idx * 110}ms` }}
-                  >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-[#E6E6E1] bg-[#FAFAF5]">
-                      <Icon
-                        className="h-[18px] w-[18px] text-[#111214]"
-                        strokeWidth={1.6}
-                      />
-                    </div>
-                    <div className="pt-1">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6A6D72]">
-                        0{idx + 1}
-                      </p>
-                      <h3 className="mt-1.5 text-[18px] font-semibold tracking-[-0.015em] text-[#111214]">
-                        {cap.title}
-                      </h3>
-                      <p className="mt-2 max-w-[44ch] text-[14px] leading-[1.55] text-[#55585D]">
-                        {cap.body}
-                      </p>
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
+            {/* Scattered provider chips. Each chip animates its rotation
+                when it becomes the active one, so the backdrop reads as
+                alive without ever stealing focus from the center overlay. */}
+            {chipLayout.map((chip) => {
+              const isActive = chip.name === activeName
+              return (
+                <div
+                  key={chip.name}
+                  className="absolute select-none px-3.5 py-1.5 rounded-full border bg-white text-[13px] font-semibold whitespace-nowrap"
+                  style={{
+                    top: chip.top,
+                    left: chip.left,
+                    transform: `translate(-50%, -50%) rotate(${
+                      isActive ? 0 : chip.rotate
+                    }deg) scale(${isActive ? 1.06 : 1})`,
+                    transition: `transform 640ms ${SPRING}, color 500ms ease, border-color 500ms ease, box-shadow 500ms ease`,
+                    color: isActive ? '#050608' : '#8A8E95',
+                    borderColor: isActive ? '#050608' : '#E6E6E1',
+                    boxShadow: isActive
+                      ? '0 4px 18px rgba(5, 6, 8, 0.08)'
+                      : 'none',
+                  }}
+                >
+                  {chip.name}
+                </div>
+              )
+            })}
 
-            <p
-              data-in-view={left.inView}
-              className="scroll-reveal mt-6 max-w-[48ch] text-[13px] leading-[1.6] text-[#6A6D72]"
-              style={{ transitionDelay: '600ms' }}
-            >
-              Model lock-in is a compliance risk you don&rsquo;t have to
-              underwrite.
-            </p>
-          </div>
+            {/* Soft radial wash so chips at the edges don't fight the center */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.85)_0%,transparent_60%)]"
+            />
 
-          <div
-            ref={card.ref}
-            data-in-view={card.inView}
-            className="scroll-reveal"
-            style={{ transitionDelay: '220ms' }}
-          >
-            <aside
-              aria-live="polite"
-              className="relative overflow-hidden rounded-[10px] border border-[#E6E6E1] bg-[#FAFAF5] p-7 lg:p-8"
-            >
-              <div className="flex items-center justify-between">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6A6D72]">
-                  Live routing
+            {/* Center overlay — the thing that cycles */}
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div
+                aria-live="polite"
+                className="relative flex min-w-[220px] flex-col items-start rounded-[10px] border border-[#E6E6E1] bg-white px-5 py-4 shadow-[0_8px_32px_rgba(5,6,8,0.08)]"
+              >
+                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#6A6D72]">
+                  Routing to
                 </p>
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2A2D33]">
-                  <span className="relative flex h-[8px] w-[8px]">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0A8457]/50" />
-                    <span className="relative inline-flex h-[8px] w-[8px] rounded-full bg-[#0A8457]" />
-                  </span>
-                  Active
-                </span>
-              </div>
 
-              <ul className="mt-5 space-y-[2px]">
-                {providers.map((p, idx) => {
-                  const isActive = idx === activeIdx
-                  return (
-                    <li
-                      key={p.name}
-                      className={`relative rounded-[6px] px-3 py-2 transition-colors duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-                        isActive ? 'bg-white' : 'bg-transparent'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span
-                          className={`relative h-[8px] w-[8px] shrink-0 rounded-full transition-colors duration-500 ${
-                            isActive
-                              ? 'bg-[#111214]'
-                              : 'border border-[#B9BCC2] bg-transparent'
-                          }`}
-                        />
-                        <span
-                          className={`text-[14px] transition-all duration-500 ${
-                            isActive
-                              ? 'font-semibold text-[#111214]'
-                              : 'text-[#55585D]'
-                          }`}
-                        >
-                          {p.name}
-                        </span>
-                      </div>
-                      <div
-                        className={`grid overflow-hidden pl-[23px] transition-[grid-template-rows,opacity,margin] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-                          isActive
-                            ? 'mt-1 grid-rows-[1fr] opacity-100'
-                            : 'mt-0 grid-rows-[0fr] opacity-0'
-                        }`}
-                      >
-                        <span className="min-h-0 text-[12px] leading-[1.5] text-[#6A6D72]">
-                          {p.detail}
-                        </span>
-                      </div>
-                    </li>
-                  )
-                })}
-              </ul>
+                {/* Fixed-height container to prevent reflow when the
+                    provider name length changes. */}
+                <div className="relative mt-1.5 h-[26px] w-[180px] overflow-hidden">
+                  <p
+                    key={activeName}
+                    className="absolute inset-0 text-[20px] font-semibold tracking-[-0.015em] text-[#050608] any-model-fade"
+                  >
+                    {activeName}
+                  </p>
+                </div>
 
-              <div className="mt-7 border-t border-[#E6E6E1] pt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8A8E95]">
-                Hosted · Private cloud · On-prem · Air-gapped
+                <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A8E95]">
+                  1 click to change
+                </p>
               </div>
-            </aside>
+            </div>
           </div>
         </div>
       </div>
+
+      <style jsx>{`
+        .any-model-fade {
+          animation: anyModelFade 640ms ${SPRING} both;
+        }
+        @keyframes anyModelFade {
+          0% {
+            opacity: 0;
+            transform: translateY(6px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .any-model-fade {
+            animation: none;
+          }
+        }
+      `}</style>
     </section>
   )
 }

@@ -2,95 +2,147 @@
 
 import { useState } from 'react'
 import { Check, Copy } from 'lucide-react'
-import { useReveal } from './use-reveal'
+import Reveal, { SectionHeading } from '@/components/home/reveal'
 
-const tabs = [
+// Code as segments so the endpoint you point at can stand apart. It is lifted a step lighter, not
+// red: on a code block red reads as a syntax error, so the snippet stays monochrome.
+type Seg = string | { hl: string }
+
+const tabs: { id: string; label: string; file: string; code: Seg[] }[] = [
   {
     id: 'mcp',
     label: 'MCP',
-    code: `{
+    file: '.mcp.json',
+    code: [
+      `{
   "mcpServers": {
     "knowledge-graph": {
       "type": "http",
-      "url": "https://<your-endpoint>/mcp",
+      "url": "`,
+      { hl: 'https://<your-endpoint>/mcp' },
+      `",
       "headers": { "Authorization": "Bearer <api-key>" }
     }
   }
 }`,
+    ],
   },
   {
     id: 'rest',
     label: 'REST',
-    code: `curl https://<your-endpoint>/v1/ask \\
+    file: 'terminal',
+    code: [
+      'curl ',
+      { hl: 'https://<your-endpoint>/v1/ask' },
+      ` \\
   -H "Authorization: Bearer $API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{"question": "Which issuers share an auditor?"}'`,
+    ],
   },
 ]
+
+const steps = ['Create a project', 'Drop in documents', 'Point your agent or app at it']
+const clients = ['Claude Code', 'Cursor', 'Any MCP client']
+
+const plain = (code: Seg[]) => code.map((s) => (typeof s === 'string' ? s : s.hl)).join('')
 
 export default function Developers() {
   const [tab, setTab] = useState(0)
   const [copied, setCopied] = useState(false)
-  const head = useReveal<HTMLDivElement>()
-  const body = useReveal<HTMLDivElement>(0.1)
   const t = tabs[tab]
 
   function copy() {
-    navigator.clipboard?.writeText(t.code).then(() => {
+    navigator.clipboard?.writeText(plain(t.code)).then(() => {
       setCopied(true)
       window.setTimeout(() => setCopied(false), 1600)
     })
   }
 
   return (
-    <section className="bg-white text-[#050608]">
-      <div className="mx-auto grid max-w-[1440px] gap-14 px-5 py-[clamp(6rem,12vw,10rem)] sm:px-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16 lg:px-14">
-        <div ref={head.ref} data-in-view={head.inView} className="scroll-reveal">
-          <h2 className="font-display text-[clamp(2rem,3.6vw,3.4rem)] font-normal leading-[1.05] tracking-[-0.025em]">
-            An endpoint and a key.
-            <span className="block text-[#6A6D72]">Nothing to run.</span>
-          </h2>
-          <p className="mt-6 max-w-[44ch] text-[17px] leading-[1.65] text-[#55585D]">
-            Create a project, drop in documents, and point your agent or app at it. Works with Claude Code,
-            Cursor and any MCP client.
-          </p>
-        </div>
+    <section className="bg-[#FAFAFA] py-28 text-[#0A0A0A] sm:py-36">
+      <div className="mx-auto grid max-w-[1240px] gap-14 px-5 sm:px-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
+        <div className="min-w-0">
+          <SectionHeading eyebrow="For developers" title="An endpoint and a key." muted="Nothing to run." />
 
-        <div
-          ref={body.ref}
-          data-in-view={body.inView}
-          className="scroll-reveal overflow-hidden rounded-[14px] bg-[#0B0C0F] text-[#E8E9EC]"
-        >
-          <div className="flex items-center justify-between px-3 pt-3">
-            <div className="flex gap-1" role="tablist">
-              {tabs.map((x, i) => (
-                <button
-                  key={x.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={i === tab}
-                  onClick={() => setTab(i)}
-                  className={`rounded-full px-3 py-1 text-[12px] transition-colors ${
-                    i === tab ? 'bg-[#1E2026] text-[#F4F5F7]' : 'text-[#787D8A] hover:text-[#C9CCD3]'
-                  }`}
+          <Reveal delay={120}>
+            <ol className="mt-10 flex flex-col divide-y divide-[#E5E5E5] border-y border-[#E5E5E5]">
+              {steps.map((s, i) => (
+                <li key={s} className="flex items-center gap-5 py-3.5 text-[15.5px] text-[#525252]">
+                  <span className="font-brand-mono text-[11px] text-[#737373]">0{i + 1}</span>
+                  {s}
+                </li>
+              ))}
+            </ol>
+          </Reveal>
+
+          <Reveal delay={180}>
+            <div className="mt-8 flex flex-wrap items-center gap-2">
+              <span className="mr-1 text-[13px] text-[#737373]">Works with</span>
+              {clients.map((c) => (
+                <span
+                  key={c}
+                  className="inline-flex h-7 items-center rounded-full border border-[#E5E5E5] bg-white px-3 font-brand-mono text-[11px] text-[#525252]"
                 >
-                  {x.label}
-                </button>
+                  {c}
+                </span>
               ))}
             </div>
-            <button
-              type="button"
-              onClick={copy}
-              aria-label="Copy code"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#787D8A] hover:bg-[#1E2026] hover:text-[#E8E9EC]"
-            >
-              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-            </button>
-          </div>
-          <pre key={t.id} className="ontos-swap min-h-[230px] overflow-x-auto px-6 pt-5 pb-8 font-mono text-[12px] leading-[1.8] sm:text-[13px]">
-            {t.code}
-          </pre>
+          </Reveal>
         </div>
+
+        <Reveal delay={120} className="min-w-0">
+          <div className="on-dark overflow-hidden rounded-[16px] border border-[#0A0A0A] bg-[#0A0A0A] text-[#EDEDED] shadow-[0_1px_2px_rgb(0_0_0/0.04),0_40px_100px_-50px_rgb(10_20_30/0.5)]">
+            <div className="flex items-center justify-between gap-4 border-b border-white/10 px-3 py-2.5">
+              <div className="flex gap-1" role="tablist" aria-label="Connection method">
+                {tabs.map((x, i) => (
+                  <button
+                    key={x.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={i === tab}
+                    onClick={() => setTab(i)}
+                    className={`h-7 rounded-full px-3 font-brand-mono text-[11px] uppercase tracking-[0.12em] transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.97] ${
+                      i === tab ? 'bg-white/10 text-white' : 'text-[#8F8F8F] [@media(hover:hover)]:hover:text-[#EDEDED]'
+                    }`}
+                  >
+                    {x.label}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="hidden font-brand-mono text-[11px] text-[#737373] sm:inline">{t.file}</span>
+                <button
+                  type="button"
+                  onClick={copy}
+                  aria-label={copied ? 'Copied' : 'Copy code'}
+                  className="relative inline-flex h-8 w-8 items-center justify-center rounded-full text-[#8F8F8F] transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.97] [@media(hover:hover)]:hover:bg-white/10 [@media(hover:hover)]:hover:text-[#EDEDED]"
+                >
+                  <Copy
+                    className={`absolute h-3.5 w-3.5 transition-[opacity,transform,filter] duration-200 ease-out ${copied ? 'scale-75 opacity-0 blur-[2px]' : ''}`}
+                  />
+                  <Check
+                    className={`absolute h-3.5 w-3.5 transition-[opacity,transform,filter] duration-200 ease-out ${copied ? '' : 'scale-75 opacity-0 blur-[2px]'}`}
+                  />
+                </button>
+              </div>
+            </div>
+            <pre
+              key={t.id}
+              className="ontos-swap min-h-[230px] overflow-x-auto px-6 pb-8 pt-5 font-brand-mono text-[12px] leading-[1.8] sm:text-[13px]"
+            >
+              {t.code.map((s, i) =>
+                typeof s === 'string' ? (
+                  <span key={i}>{s}</span>
+                ) : (
+                  <span key={i} className="text-[#D4D4D4]">
+                    {s.hl}
+                  </span>
+                ),
+              )}
+            </pre>
+          </div>
+        </Reveal>
       </div>
     </section>
   )

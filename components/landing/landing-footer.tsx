@@ -14,8 +14,8 @@ const footerLinks = [
 
 export default function LandingFooter() {
   return (
-    <footer className="relative overflow-hidden bg-[#050608] text-[#9499A6]">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[#1F2227]" />
+    <footer className="relative overflow-hidden bg-[#0A0A0A] text-[#A1A1A1]">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-white/[0.08]" />
 
       <div className="relative mx-auto max-w-[1440px] px-5 pt-16 pb-8 sm:px-10 sm:pt-20 lg:px-14">
         {/* Top: brand statement + CTA on the left, nav columns on the right */}
@@ -24,12 +24,12 @@ export default function LandingFooter() {
             <Link href="/" className="inline-flex" aria-label="Enclave home">
               <EnclaveLogo theme="dark" />
             </Link>
-            <p className="font-display mt-6 max-w-[26ch] text-[clamp(1.4rem,2vw,1.8rem)] font-normal leading-[1.2] tracking-[-0.02em] text-[#F4F5F7]">
+            <p className="font-display mt-6 max-w-[26ch] text-[clamp(1.4rem,2vw,1.8rem)] font-normal leading-[1.2] tracking-[-0.02em] text-[#EDEDED]">
               Interested in partnering with Enclave?
             </p>
             <a
               href="https://cal.com/shashank-bhardwaj-fwmii1/30min"
-              className="group mt-6 inline-flex h-[40px] w-fit items-center gap-2 rounded-[4px] bg-[#F4F5F7] px-4 text-[11px] font-bold uppercase tracking-[0.18em] text-[#050608] transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white active:scale-[0.985]"
+              className="group mt-6 inline-flex h-[40px] w-fit items-center gap-2 rounded-[4px] bg-[#EDEDED] px-4 text-[11px] font-bold uppercase tracking-[0.18em] text-[#050608] transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white active:scale-[0.985]"
             >
               Contact us
               <ArrowUpRight
@@ -44,7 +44,7 @@ export default function LandingFooter() {
               <Link
                 key={link.label}
                 href={link.href}
-                className="text-[13px] tracking-[-0.005em] text-[#C5C9D2] transition-colors duration-150 hover:text-white"
+                className="text-[13px] tracking-[-0.005em] text-[#A1A1A1] transition-colors duration-150 hover:text-white"
               >
                 {link.label}
               </Link>
@@ -53,9 +53,9 @@ export default function LandingFooter() {
         </div>
 
         {/* Bottom row: hairline + mono copyright */}
-        <div className="mt-20 flex flex-col gap-3 border-t border-[#1F2227] pt-6 font-mono text-[10px] tracking-[0.14em] text-[#5E636F] sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-20 flex flex-col gap-3 border-t border-white/[0.08] pt-6 font-mono text-[10px] tracking-[0.14em] text-[#666666] sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#5E636F]" />
+            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#666666]" />
             <p>© 2026 ENCLAVE · ALL RIGHTS RESERVED</p>
           </div>
           <a

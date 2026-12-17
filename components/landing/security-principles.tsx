@@ -48,7 +48,8 @@ export default function SecurityPrinciples() {
               Use the model you already trust
             </h3>
             <p className="mt-4 max-w-[52ch] text-[15px] leading-[1.7] text-[#55585D]">
-              Enclave sits underneath the LLM your company has already approved.
+              Point Enclave at OpenAI, Anthropic, or Llama running on your own
+              GPUs. Switch any time.
             </p>
           </div>
         </div>

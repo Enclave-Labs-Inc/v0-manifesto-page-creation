@@ -1,41 +1,46 @@
 import type { Metadata } from 'next'
 import Navigation from '@/components/site/navigation'
-import LandingHero from '@/components/landing/hero'
-import SecurityPrinciples from '@/components/landing/security-principles'
-import DeploymentOptions from '@/components/landing/deployment-options'
-import AnyModel from '@/components/landing/any-model'
-import KnowledgeGraph from '@/components/landing/knowledge-graph'
-import DemoPreview from '@/components/landing/demo-preview'
-import BuiltAtEnclave from '@/components/landing/built-at-enclave'
-import LandingFooter from '@/components/landing/landing-footer'
+import HomeHero from '@/components/home/hero'
+import Industries from '@/components/home/industries'
+import Thesis from '@/components/home/thesis'
+import SecurityBento from '@/components/home/security-bento'
+import Stack from '@/components/home/stack'
+import DeploymentPath from '@/components/home/deployment-path'
+import Proof from '@/components/home/proof'
+import ClosingCta from '@/components/home/closing-cta'
+import SiteFooter from '@/components/home/site-footer'
+import { PageGuides, Seam } from '@/components/home/frame'
 
 export const metadata: Metadata = {
-  title: 'Enclave · AI for your company knowledge',
+  title: 'Enclave · Frontier AI for the air-gapped economy',
   description:
-    'Ask questions across your company knowledge while keeping your data, permissions and infrastructure under your control.',
+    'The most valuable data never reaches the cloud. Enclave brings frontier-grade AI to defense, finance and healthcare on infrastructure you own, all the way to fully air-gapped. Every answer cited, every permission enforced.',
 }
 
 export default function Home() {
   return (
-    <div className="min-h-screen text-[#111214]">
-      <Navigation theme="light" />
+    <div className="min-h-screen bg-[#FAFAFA] font-brand text-[#0A0A0A]">
+      <Navigation theme="light" contained />
 
-      <main
-        className="bg-cover bg-center bg-fixed"
-        style={{
-          backgroundImage: "url('/landing-hero-bg.jpg')",
-        }}
-      >
-        <LandingHero />
-        <SecurityPrinciples />
-        <DeploymentOptions />
-        <AnyModel />
-        <KnowledgeGraph />
-        <DemoPreview />
-        <BuiltAtEnclave />
+      <main className="relative">
+        <PageGuides />
+        <HomeHero />
+        <Seam />
+        <Industries />
+        <Seam />
+        <Thesis />
+        <SecurityBento />
+        <Seam />
+        <Stack />
+        <Seam />
+        <DeploymentPath />
+        <Seam />
+        <Proof />
+        <Seam />
+        <ClosingCta />
       </main>
 
-      <LandingFooter />
+      <SiteFooter />
     </div>
   )
 }
