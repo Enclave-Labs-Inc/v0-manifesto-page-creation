@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Navigation from '@/components/site/navigation'
-import LandingFooter from '@/components/landing/landing-footer'
-import Waitlist from '@/components/landing/waitlist'
+import SiteFooter from '@/components/home/site-footer'
+import { PageGuides } from '@/components/home/frame'
+import WaitlistContent from '@/components/waitlist/waitlist-content'
 
 export const metadata: Metadata = {
   title: 'Join the waitlist · Enclave',
@@ -11,12 +12,13 @@ export const metadata: Metadata = {
 
 export default function WaitlistPage() {
   return (
-    <div className="min-h-screen bg-white text-[#111214]">
-      <Navigation theme="light" />
-      <main>
-        <Waitlist />
+    <div className="min-h-screen bg-[#FAFAFA] font-brand text-[#0A0A0A]">
+      <Navigation theme="light" contained />
+      <main className="relative">
+        <PageGuides />
+        <WaitlistContent />
       </main>
-      <LandingFooter />
+      <SiteFooter />
     </div>
   )
 }

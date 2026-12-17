@@ -2,8 +2,7 @@
 
 import { useState } from 'react'
 import { FileText } from 'lucide-react'
-import { ENTITY } from './entity'
-import { useReveal } from './use-reveal'
+import Reveal, { SectionHeading } from '@/components/home/reveal'
 
 type Cite = { doc: string; section: string; quote: string; extractor: string; confidence: number }
 type Example = {
@@ -93,89 +92,94 @@ const examples: Example[] = [
 export default function AskDemo() {
   const [active, setActive] = useState(0)
   const [cite, setCite] = useState(0)
-  const head = useReveal<HTMLDivElement>()
-  const panel = useReveal<HTMLDivElement>(0.1)
   const ex = examples[active]
   const c = ex.cites[cite]
 
   return (
-    <section className="bg-white text-[#050608]">
-      <div className="mx-auto max-w-[1440px] px-5 py-[clamp(6rem,12vw,10rem)] sm:px-10 lg:px-14">
-        <div ref={head.ref} data-in-view={head.inView} className="scroll-reveal max-w-[760px]">
-          <h2 className="font-display text-[clamp(2rem,3.6vw,3.4rem)] font-normal leading-[1.05] tracking-[-0.025em]">
-            Every answer shows its receipts.
-          </h2>
-          <p className="mt-6 max-w-[56ch] text-[17px] leading-[1.65] text-[#55585D]">
-            Select a citation to see the exact line it came from. Every query is logged.
-          </p>
-        </div>
+    <section className="bg-[#FAFAFA] py-28 text-[#0A0A0A] sm:py-36">
+      <div className="mx-auto max-w-[1240px] px-5 sm:px-10">
+        <SectionHeading
+          eyebrow="Provenance"
+          title="Every answer"
+          muted="shows its receipts."
+          body="Select a citation to see the exact line it came from, the extractor that read it, and the audit record the query left behind."
+        />
 
-        <div
-          ref={panel.ref}
-          data-in-view={panel.inView}
-          className="scroll-reveal mt-16 grid overflow-hidden rounded-[14px] border border-[#E6E6E1] bg-[oklch(0.985_0.002_265)] lg:grid-cols-[1.4fr_1fr]"
-        >
-          <div className="p-6 sm:p-10">
-            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Sample questions">
-              {examples.map((e, i) => (
-                <button
-                  key={e.q}
-                  type="button"
-                  role="tab"
-                  aria-selected={i === active}
-                  onClick={() => {
-                    setActive(i)
-                    setCite(0)
-                  }}
-                  className={`rounded-full px-3.5 py-1.5 text-[13px] transition-colors duration-200 ${
-                    i === active ? 'bg-[#050608] text-white' : 'text-[#50545B] hover:bg-[#EDEDEA]'
-                  }`}
-                >
-                  {e.q}
-                </button>
-              ))}
-            </div>
-
-            <p key={active} className="ontos-swap mt-10 text-[20px] leading-[1.6] tracking-[-0.01em] sm:text-[22px]">
-              {ex.answer.map((part, i) =>
-                typeof part === 'number' ? (
+        <Reveal delay={120} className="mt-16">
+          <div className="grid overflow-hidden rounded-[16px] border border-[#E5E5E5] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)] lg:grid-cols-[1.4fr_1fr]">
+            <div className="min-w-0 p-6 sm:p-10">
+              <div className="flex flex-wrap gap-2" role="tablist" aria-label="Sample questions">
+                {examples.map((e, i) => (
                   <button
-                    key={i}
+                    key={e.q}
                     type="button"
-                    onClick={() => setCite(part - 1)}
-                    aria-label={`Show source ${part}`}
-                    className={`mx-0.5 inline-flex h-5 min-w-5 -translate-y-1 items-center justify-center rounded-[4px] px-1 font-mono text-[10px] transition-colors ${
-                      cite === part - 1 ? 'bg-[#2a78d6] text-white' : 'bg-[#E6EEF9] text-[#1F5FAE] hover:bg-[#D3E2F6]'
+                    role="tab"
+                    aria-selected={i === active}
+                    onClick={() => {
+                      setActive(i)
+                      setCite(0)
+                    }}
+                    className={`h-9 rounded-full border px-4 text-[13px] transition-[transform,background-color,border-color,color] duration-150 ease-out active:scale-[0.97] ${
+                      i === active
+                        ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white'
+                        : 'border-[#E5E5E5] bg-white text-[#525252] [@media(hover:hover)]:hover:border-[#D4D4D4] [@media(hover:hover)]:hover:text-[#0A0A0A]'
                     }`}
                   >
-                    {part}
+                    {e.q}
                   </button>
-                ) : (
-                  <span key={i}>{part}</span>
-                ),
-              )}
-            </p>
-          </div>
+                ))}
+              </div>
 
-          <aside key={`${active}-${cite}`} className="ontos-swap border-t border-[#E6E6E1] bg-white p-6 sm:p-10 lg:border-t-0 lg:border-l">
-            <p className="flex items-center gap-2 text-[14px] font-semibold">
-              <FileText className="h-4 w-4" style={{ color: ENTITY.Filing }} />
-              {c.doc}
-              <span className="font-normal text-[#6A6D72]">· {c.section}</span>
-            </p>
-            <blockquote className="mt-5 text-[16px] leading-[1.6] text-[#2A2D33]">“{c.quote}”</blockquote>
-            <dl className="mt-8 space-y-2 text-[13px] text-[#6A6D72]">
-              <div className="flex justify-between gap-4">
-                <dt>Confidence</dt>
-                <dd className="font-mono text-[#050608]">{c.confidence.toFixed(2)}</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt>Audit record</dt>
-                <dd className="font-mono text-[#050608]">{ex.audit.hash}</dd>
-              </div>
-            </dl>
-          </aside>
-        </div>
+              <p className="mt-10 font-brand-mono text-[11px] uppercase tracking-[0.22em] text-[#737373]">Answer</p>
+              <p key={active} className="ontos-swap mt-3 text-[20px] leading-[1.6] tracking-[-0.015em] sm:text-[22px]">
+                {ex.answer.map((part, i) =>
+                  typeof part === 'number' ? (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => setCite(part - 1)}
+                      aria-label={`Show source ${part}`}
+                      aria-pressed={cite === part - 1}
+                      className={`mx-0.5 inline-flex h-5 min-w-5 -translate-y-1 items-center justify-center rounded-[4px] px-1 font-brand-mono text-[11px] transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.97] ${
+                        cite === part - 1
+                          ? 'bg-signal-tint text-signal-ink shadow-[inset_0_0_0_1px_var(--color-signal)]'
+                          : 'bg-[#F0F0F0] text-[#525252] [@media(hover:hover)]:hover:bg-[#E5E5E5]'
+                      }`}
+                    >
+                      {part}
+                    </button>
+                  ) : (
+                    <span key={i}>{part}</span>
+                  ),
+                )}
+              </p>
+            </div>
+
+            <aside key={`${active}-${cite}`} className="ontos-swap min-w-0 border-t border-[#E5E5E5] bg-[#FAFAFA] p-6 sm:p-10 lg:border-l lg:border-t-0">
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] font-semibold">
+                <FileText className="h-4 w-4 text-[#0A0A0A]" strokeWidth={1.75} />
+                <span className="min-w-0 font-brand-mono text-[13px] [overflow-wrap:anywhere]">{c.doc}</span>
+                <span className="font-normal text-[#737373]">· {c.section}</span>
+              </p>
+              <blockquote className="mt-5 border-l border-[#0A0A0A] pl-4 text-[16px] leading-[1.6] text-[#0A0A0A]">
+                “{c.quote}”
+              </blockquote>
+              <dl className="mt-8 divide-y divide-[#E5E5E5] border-t border-[#E5E5E5] text-[13px] text-[#737373]">
+                {[
+                  ['Extractor', c.extractor],
+                  ['Confidence', c.confidence.toFixed(2)],
+                  ['Query ID', ex.audit.query_id],
+                  ['Audit record', ex.audit.hash],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-4 py-2.5">
+                    <dt className="shrink-0">{k}</dt>
+                    <dd className="min-w-0 text-right font-brand-mono text-[#0A0A0A] [overflow-wrap:anywhere]">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </aside>
+          </div>
+        </Reveal>
       </div>
     </section>
   )

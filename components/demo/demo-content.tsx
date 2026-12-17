@@ -1,158 +1,159 @@
 'use client'
 
-import Image from 'next/image'
-import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Play } from 'lucide-react'
-import type { CSSProperties } from 'react'
+import Link from 'next/link'
+import { useRef, useState, type CSSProperties } from 'react'
+import { ArrowRight, ArrowUpRight, Play } from 'lucide-react'
+import PageHeader from '@/components/home/page-header'
 
-const CAL_URL = 'https://cal.com/shashank-bhardwaj-fwmii1/30min'
+const BOOK_DEMO = 'https://cal.com/shashank-bhardwaj-fwmii1/30min'
 
-function useReveal<T extends HTMLElement>() {
-  const ref = useRef<T | null>(null)
-  const [inView, setInView] = useState(false)
+const rise = (i: number) => ({ '--i': i }) as CSSProperties
 
-  useEffect(() => {
-    const node = ref.current
-    if (!node) return
-    if (typeof IntersectionObserver === 'undefined') {
-      setInView(true)
-      return
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0.2, rootMargin: '0px 0px -10% 0px' },
-    )
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [])
+// What the walkthrough covers, in the order it appears on screen (read from the video's own captions).
+const CHAPTERS = [
+  'Connect sources',
+  'Read every document',
+  'Index on your storage',
+  'Ask',
+  'Trace to the passage',
+  'Audit log',
+]
 
-  return { ref, inView }
+// ffprobe: duration=86.300000. Replaced by the file's real length once its metadata loads.
+const FALLBACK_SECONDS = 86
+
+function formatLength(seconds: number) {
+  const s = Math.round(seconds)
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
 
 export default function DemoContent() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [playing, setPlaying] = useState(false)
+  const [seconds, setSeconds] = useState(FALLBACK_SECONDS)
 
-  const chip = useReveal<HTMLDivElement>()
-  const headline = useReveal<HTMLHeadingElement>()
-  const body = useReveal<HTMLParagraphElement>()
-  const video = useReveal<HTMLDivElement>()
-  const cta = useReveal<HTMLDivElement>()
-
-  function handleOverlayClick() {
+  function play() {
     const v = videoRef.current
     if (!v) return
-    v.play()
+    void v.play()
     setPlaying(true)
   }
 
-  function handleVideoClick() {
+  function toggle() {
     const v = videoRef.current
     if (!v) return
-    if (v.paused) {
-      v.play()
-      setPlaying(true)
-    } else {
+    if (v.paused) play()
+    else {
       v.pause()
       setPlaying(false)
     }
   }
 
   return (
-    <section className="relative overflow-hidden bg-[oklch(0.965_0_0)] text-[#050608]">
-      {/* Ghosted mountain — color thread with the rest of the site */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.08]">
-        <Image
-          src="/landing-hero-bg.jpg"
-          alt=""
-          fill
-          sizes="100vw"
-          className="object-cover object-[70%_center]"
+    <section className="relative">
+      <div className="mx-auto max-w-[1240px] px-5 pb-20 pt-[112px] sm:px-10 sm:pb-28 sm:pt-[128px]">
+        <PageHeader
+          eyebrow="Product demo"
+          title="Watch it answer."
+          muted="With sources you can click."
+          body="Ask in plain language and follow every claim back to the exact passage it came from."
         />
-      </div>
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_100%_0%,oklch(0.86_0.02_240/0.3)_0%,transparent_55%),radial-gradient(ellipse_at_0%_100%,oklch(0.99_0_0/0.85)_0%,transparent_55%)]"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,oklch(0.965_0_0/0.72)_0%,oklch(0.965_0_0/0.86)_100%)]"
-      />
 
-      <div className="relative z-[1] mx-auto max-w-[1440px] px-5 pt-[clamp(6rem,11vw,9rem)] pb-[clamp(5rem,9vw,8rem)] sm:px-10 lg:px-14">
-        {/* Header block — LEFT-aligned, echoes the landing rhythm */}
-        <div className="flex flex-col items-start text-left">
-          <h1
-            ref={headline.ref}
-            data-in-view={headline.inView}
-            className="font-display mt-6 max-w-[22ch] text-[clamp(2.2rem,5vw,4.2rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[#050608]"
-          >
-            <span className="md:whitespace-nowrap">Enclave in action.</span>
-          </h1>
-
-          <p
-            ref={body.ref}
-            data-in-view={body.inView}
-            className="scroll-reveal mt-6 max-w-[58ch] text-[15px] leading-[1.6] tracking-[-0.005em] text-[#50545B]"
-          >
-            See Enclave answer questions across your company knowledge while your data stays
-            in your own environment and under your control.
-          </p>
-        </div>
-
-        {/* Video — full-bleed rounded, hairline border, no big drop-shadow */}
-        <div
-          ref={video.ref}
-          data-in-view={video.inView}
-          className="scroll-reveal relative mx-auto mt-10 max-w-[1100px] overflow-hidden rounded-[14px] border border-[#E0E3E8] bg-[#050608]"
-        >
-          <video
-            ref={videoRef}
-            src="/enclave-product-demo.mp4"
-            poster="/demo-poster.jpg"
-            preload="metadata"
-            className="aspect-video w-full object-cover"
-            playsInline
-            controls={playing}
-            onClick={handleVideoClick}
-            onEnded={() => setPlaying(false)}
-          />
-
-          {!playing && (
-            <button
-              onClick={handleOverlayClick}
-              aria-label="Play demo"
-              className="group/play absolute inset-0 flex items-center justify-center bg-gradient-to-b from-transparent via-transparent to-[#050608]/15 transition-colors duration-200 hover:to-[#050608]/25"
-            >
-              <span className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-white/95 shadow-[0_4px_20px_rgba(0,0,0,0.18)] transition-transform duration-200 group-hover/play:scale-105 group-active/play:scale-95">
-                <Play className="ml-1 h-7 w-7 text-[#050608]" fill="currentColor" strokeWidth={0} />
-              </span>
-            </button>
-          )}
-        </div>
-
-        {/* CTA row — dark pill matches the landing */}
-        <div
-          ref={cta.ref}
-          data-in-view={cta.inView}
-          className="scroll-reveal mt-10 flex flex-wrap items-center gap-4"
-        >
-          <a
-            href={CAL_URL}
-            className="group inline-flex h-[46px] items-center gap-2.5 rounded-[6px] bg-[#050608] px-6 text-[11px] font-bold uppercase tracking-[0.18em] text-[oklch(0.985_0_0)] transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#17191D] active:scale-[0.985]"
-          >
-            Request access
-            <ArrowUpRight
-              className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              strokeWidth={2}
+        {/* Video in the same rounded frame as the home hero. Pulled up so the player starts in the first viewport. */}
+        <div className="home-rise mt-10 sm:mt-12" style={rise(5)}>
+          <div className="on-dark relative overflow-hidden rounded-[22px] border border-[#E5E5E5] bg-[#0A0A0A] shadow-[0_1px_2px_rgb(0_0_0/0.04),0_40px_100px_-40px_rgb(10_20_30/0.45)]">
+            <video
+              ref={videoRef}
+              src="/enclave-product-demo.mp4"
+              poster="/demo-poster.jpg"
+              preload="metadata"
+              className="aspect-video w-full object-cover"
+              playsInline
+              controls={playing}
+              onClick={toggle}
+              onEnded={() => setPlaying(false)}
+              onLoadedMetadata={(e) => {
+                const d = e.currentTarget.duration
+                if (Number.isFinite(d) && d > 0) setSeconds(d)
+              }}
             />
-          </a>
-          <a
-            href="/manifesto"
-            className="group inline-flex h-[46px] items-center gap-2 rounded-[6px] border border-[#050608] px-5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#050608] transition-[background-color,color] duration-200 hover:bg-[#050608] hover:text-[oklch(0.985_0_0)]"
-          >
-            Read the manifesto
-          </a>
+
+            {!playing && (
+              <button
+                type="button"
+                onClick={play}
+                className="group absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[radial-gradient(ellipse_at_center,rgb(6_12_14/0.35),rgb(6_12_14/0.15)_70%)] outline-none"
+              >
+                {/* One centered control: 64px white disc. Press shrinks it; hover grows it only where hover exists. */}
+                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-[0_10px_30px_-12px_rgb(0_0_0/0.6)] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-focus-visible:ring-2 group-focus-visible:ring-white group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[#0A0A0A] group-active:scale-[0.97] [@media(hover:hover)]:group-hover:scale-[1.04]">
+                  <Play aria-hidden className="ml-1 h-6 w-6 text-[#0A0A0A]" fill="currentColor" strokeWidth={0} />
+                </span>
+                <span className="text-[14px] font-medium text-white [text-shadow:0_1px_8px_rgb(0_0_0/0.5)]">
+                  Watch the walkthrough · <span className="tabular-nums">{formatLength(seconds)}</span>
+                </span>
+              </button>
+            )}
+          </div>
+
+          {/* Facts about this recording, not the product claims the home hero already makes. */}
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <span className="inline-flex h-7 items-center gap-2 rounded-full border border-[#E5E5E5] bg-white px-3 font-brand-mono text-[11px] uppercase tracking-[0.12em] text-[#525252]">
+              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-signal" />
+              Walkthrough · <span className="tabular-nums">{formatLength(seconds)}</span>
+            </span>
+            <ol aria-label="What the walkthrough shows" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[#737373]">
+              {CHAPTERS.map((c, i) => (
+                <li key={c} className="inline-flex items-center gap-2">
+                  {i > 0 && (
+                    <span aria-hidden className="text-[#C4C4C4]">
+                      /
+                    </span>
+                  )}
+                  {c}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+
+        {/* Next step: a calm panel, one primary action. */}
+        <div
+          className="home-rise mt-20 grid items-center gap-8 rounded-[16px] border border-[#E5E5E5] bg-white p-8 sm:mt-24 sm:p-10 lg:grid-cols-[1fr_auto]"
+          style={rise(6)}
+        >
+          <div>
+            <h2 className="font-brand text-[clamp(1.6rem,2.6vw,2.2rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-[#0A0A0A]">
+              Run it on your own data.{' '}
+              <span className="font-brand-serif text-[1.06em] font-normal italic tracking-[-0.015em] text-[#737373]">
+                In your own environment.
+              </span>
+            </h2>
+            <p className="mt-3 max-w-[56ch] text-[16px] leading-[1.6] text-[#525252]">
+              A 30-minute call to see Enclave against your sources, your permissions and your deployment constraints.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <a
+              href={BOOK_DEMO}
+              className="group inline-flex h-12 items-center gap-2 rounded-full bg-[#0A0A0A] px-6 text-[15px] font-medium text-white shadow-[0_1px_0_rgb(255_255_255/0.12)_inset,0_10px_30px_-10px_rgb(0_0_0/0.45)] transition-[transform,background-color] duration-150 ease-out active:scale-[0.97] [@media(hover:hover)]:hover:bg-[#262626]"
+            >
+              Book a demo
+              <ArrowUpRight
+                className="h-4 w-4 transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:-translate-y-0.5 [@media(hover:hover)]:group-hover:translate-x-0.5"
+                strokeWidth={2}
+              />
+            </a>
+            <Link
+              href="/manifesto"
+              className="group inline-flex h-12 items-center gap-1.5 text-[15px] font-medium text-[#525252] transition-[color,transform] duration-150 ease-out active:scale-[0.97] [@media(hover:hover)]:hover:text-[#0A0A0A]"
+            >
+              Read the manifesto
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:translate-x-0.5"
+                strokeWidth={2}
+              />
+            </Link>
+          </div>
         </div>
       </div>
     </section>

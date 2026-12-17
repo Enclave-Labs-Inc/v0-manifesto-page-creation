@@ -2,31 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-const deployments = [
-  {
-    eyebrow: '01 Managed',
-    title: 'Enclave Cloud',
-    body: 'Managed by us. Fastest to start, zero infrastructure on your side. Hosted in an ISO-certified region.',
-    audience: 'Teams evaluating',
-  },
-  {
-    eyebrow: '02 BYOC',
-    title: 'Your AWS account',
-    body: 'Enclave deploys to your AWS account via Terraform. You own the storage, encryption keys, database and audit logs.',
-    audience: 'Most common for regulated enterprise',
-  },
-  {
-    eyebrow: '03 BYOC',
-    title: 'Your GCP or Azure',
-    body: 'The same architecture on GKE or AKS. Pick the hyperscaler your platform team already runs.',
-    audience: 'Multi-cloud and EU residency',
-  },
-  {
-    eyebrow: '04 Sovereign',
-    title: 'On-prem or air-gapped',
-    body: 'Runs on your own hardware with no outbound network required. Pairs with on-prem LLMs.',
-    audience: 'Defense, finance, healthcare',
-  },
+const places = [
+  'Enclave Cloud',
+  'Your AWS, GCP or Azure',
+  'On-prem',
 ]
 
 function useReveal<T extends HTMLElement>() {
@@ -57,67 +36,41 @@ function useReveal<T extends HTMLElement>() {
 }
 
 export default function DeploymentOptions() {
-  const header = useReveal<HTMLDivElement>()
-  const grid = useReveal<HTMLDivElement>()
-  const footer = useReveal<HTMLParagraphElement>()
+  const block = useReveal<HTMLDivElement>()
 
   return (
     <section className="relative overflow-hidden bg-[#F7F7F2] text-[#111214]">
-      <div className="mx-auto w-full max-w-[1440px] px-6 pt-20 pb-20 sm:px-10 lg:px-14 lg:pt-24 lg:pb-24">
+      <div className="mx-auto w-full max-w-[1440px] px-6 pt-16 pb-16 sm:px-10 lg:px-14 lg:pt-20 lg:pb-20">
         <div
-          ref={header.ref}
-          data-in-view={header.inView}
+          ref={block.ref}
+          data-in-view={block.inView}
           className="scroll-reveal"
         >
           <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#6A6D72]">
-            Deploy where your data already lives
+            Where it runs
           </p>
 
           <h2 className="mt-5 font-display text-[clamp(1.75rem,3.4vw,3.2rem)] font-normal leading-[1.1] tracking-[-0.025em]">
-            <span className="block md:whitespace-nowrap">Four ways to run Enclave.</span>
-            <span className="block text-[#6A6D72] md:whitespace-nowrap">
-              All of them inside your perimeter.
-            </span>
+            <span className="block">Runs where your data already lives.</span>
           </h2>
-        </div>
 
-        <div
-          ref={grid.ref}
-          className="mt-12 grid gap-px overflow-hidden rounded-[2px] bg-[#CFCFCA] md:grid-cols-2 lg:grid-cols-4"
-        >
-          {deployments.map((d, idx) => (
-            <article
-              key={d.title}
-              data-in-view={grid.inView}
-              className="scroll-reveal flex flex-col bg-[#F7F7F2] p-6 lg:p-7"
-              style={{ transitionDelay: `${idx * 90}ms` }}
-            >
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#6A6D72]">
-                {d.eyebrow}
-              </p>
-              <h3 className="mt-4 font-display text-[22px] leading-[1.15] tracking-[-0.02em]">
-                {d.title}
-              </h3>
-              <p className="mt-3 text-[14px] leading-[1.6] text-[#55585D]">
-                {d.body}
-              </p>
-              <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8A8E95]">
-                {d.audience}
-              </p>
-            </article>
-          ))}
-        </div>
+          <ul className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px] font-semibold text-[#111214] sm:gap-x-8">
+            {places.map((p, idx) => (
+              <li key={p} className="flex items-center gap-6 sm:gap-8">
+                <span>{p}</span>
+                {idx < places.length - 1 && (
+                  <span aria-hidden className="text-[#B9BCC2]">
+                    ·
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
 
-        <p
-          ref={footer.ref}
-          data-in-view={footer.inView}
-          className="scroll-reveal mt-10 max-w-[72ch] text-[14px] leading-[1.7] text-[#55585D]"
-          style={{ transitionDelay: '420ms' }}
-        >
-          Every deployment uses your identity provider, your permissions, and the
-          LLM your company has already approved. Nothing leaves your perimeter
-          unless you say it does.
-        </p>
+          <p className="mt-6 max-w-[60ch] text-[14px] leading-[1.65] text-[#55585D]">
+            Pick where it runs. We&rsquo;ll help you set it up.
+          </p>
+        </div>
       </div>
     </section>
   )

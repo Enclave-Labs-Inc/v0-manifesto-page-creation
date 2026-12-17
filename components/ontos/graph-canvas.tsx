@@ -1,7 +1,4 @@
-'use client'
-
-import { useEffect, useState } from 'react'
-import { ENTITY, type EntityType } from './entity'
+import type { EntityType } from './entity'
 
 type Node = { id: string; label: string; type: EntityType; x: number; y: number; hub?: boolean }
 type Edge = { from: string; to: string; label: string }
@@ -20,7 +17,7 @@ const nodes: Node[] = [
   { id: '8k', label: '8-K · 2025 Q1', type: 'Filing', x: 590, y: 220 },
 ]
 
-const edges: Edge[] = [
+export const edges: Edge[] = [
   { from: 'xu', to: 'mbg', label: 'CFO_OF' },
   { from: 'krishnan', to: 'mbg', label: 'CFO_OF' },
   { from: 'blake', to: 'mbg', label: 'CRO_OF' },
@@ -34,28 +31,27 @@ const edges: Edge[] = [
   { from: '8k', to: 'mbg', label: 'FILED_BY' },
 ]
 
-// Traversals the canvas cycles through, as edge indexes.
-const paths = [
-  [5, 9], // MBG → model ← Fed
-  [3, 4], // Blackpine audits both issuers
-  [1, 6, 7], // Krishnan → Audit Committee → MBG
-  [10, 0, 1], // 8-K → MBG ← both CFOs
+// Traversals the canvas cycles through: the question each one answers, and its edge indexes.
+export const paths = [
+  { q: 'Which Meridian model does the Fed govern?', edges: [5, 9] },
+  { q: 'Which issuers share an auditor?', edges: [3, 4] },
+  { q: 'How does the interim CFO tie to the board?', edges: [1, 6, 7] },
+  { q: 'What did the Q1 8-K change?', edges: [10, 0, 1] },
 ]
 
 const byId = Object.fromEntries(nodes.map((n) => [n.id, n]))
 const ease = 'cubic-bezier(0.23, 1, 0.32, 1)'
 
-export default function GraphCanvas() {
-  const [active, setActive] = useState(0)
+// Only one traversal is ever red: the outgoing path drops to neutral instantly, and only the incoming
+// one eases in. A symmetric fade would leave two paths red at once for the length of the transition.
+const enter = (prop: string, on: boolean) => (on ? `${prop} 300ms ${ease}` : 'none')
 
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const t = window.setInterval(() => setActive((a) => (a + 1) % paths.length), 2800)
-    return () => window.clearInterval(t)
-  }, [])
+export const nodeLabel = (id: string) => byId[id].label
 
-  const lit = new Set(paths[active])
-  const litNodes = new Set(paths[active].flatMap((i) => [edges[i].from, edges[i].to]))
+/** The graph itself. Neutral ink throughout; only the traversal in play is drawn in signal. */
+export default function GraphCanvas({ active }: { active: number }) {
+  const lit = new Set(paths[active].edges)
+  const litNodes = new Set(paths[active].edges.flatMap((i) => [edges[i].from, edges[i].to]))
 
   return (
     <svg
@@ -69,30 +65,31 @@ export default function GraphCanvas() {
         const b = byId[e.to]
         const on = lit.has(i)
         return (
-          <g key={i} className="ontos-edge" style={{ animationDelay: `${300 + i * 70}ms` }}>
+          <g key={i} className="ontos-edge" style={{ animationDelay: `${300 + i * 60}ms` }}>
             <line
               x1={a.x}
               y1={a.y}
               x2={b.x}
               y2={b.y}
-              stroke={on ? '#050608' : '#C9CCD3'}
+              stroke={on ? 'var(--color-signal)' : '#D4D4D4'}
               strokeWidth={on ? 1.5 : 1}
               strokeDasharray={on ? '4 4' : undefined}
               className={on ? 'ontos-flow' : undefined}
-              style={{ transition: `stroke 500ms ${ease}` }}
+              style={{ transition: enter('stroke', on) }}
             />
             <text
               x={(a.x + b.x) / 2}
               y={(a.y + b.y) / 2 - 7}
               textAnchor="middle"
-              className="font-mono"
+              className="font-brand-mono"
               fontSize="9"
               letterSpacing="0.08em"
-              fill={on ? '#050608' : 'transparent'}
+              fill="var(--color-signal-ink)"
+              opacity={on ? 1 : 0}
               paintOrder="stroke"
-              stroke={on ? '#FAFAF8' : 'transparent'}
+              stroke="#FFFFFF"
               strokeWidth={4}
-              style={{ transition: `fill 500ms ${ease}` }}
+              style={{ transition: enter('opacity', on) }}
             >
               {e.label}
             </text>
@@ -102,23 +99,37 @@ export default function GraphCanvas() {
 
       {nodes.map((n, i) => {
         const on = litNodes.has(n.id)
-        const r = n.hub ? 8 : 6
-        const c = ENTITY[n.type]
+        const r = n.hub ? 7 : 5
         return (
-          <g key={n.id} className="ontos-node" style={{ animationDelay: `${i * 60}ms` }}>
+          <g key={n.id} className="ontos-node" style={{ animationDelay: `${i * 50}ms` }}>
             <circle
               cx={n.x}
               cy={n.y}
-              r={r + 8}
-              fill={c}
-              opacity={on ? 0.2 : 0}
-              style={{ transition: `opacity 500ms ${ease}` }}
+              r={r + 7}
+              fill="var(--color-signal)"
+              opacity={on ? 0.12 : 0}
+              style={{ transition: enter('opacity', on) }}
             />
-            <circle cx={n.x} cy={n.y} r={r} fill={c} stroke="#FAFAF8" strokeWidth={2} />
-            <text x={n.x + r + 7} y={n.y + 3} fontSize="11.5" fontWeight={on ? 600 : 400} fill={on ? '#050608' : '#50545B'}>
+            <circle
+              cx={n.x}
+              cy={n.y}
+              r={r}
+              fill={on ? '#0A0A0A' : '#FFFFFF'}
+              stroke={on ? '#0A0A0A' : '#A1A1A1'}
+              strokeWidth={1.5}
+              style={{ transition: `fill 300ms ${ease}, stroke 300ms ${ease}` }}
+            />
+            <text
+              x={n.x + r + 8}
+              y={n.y + 3}
+              fontSize="11.5"
+              fontWeight={on ? 600 : 400}
+              fill={on ? '#0A0A0A' : '#737373'}
+              className="font-brand"
+            >
               {n.label}
             </text>
-            <text x={n.x + r + 7} y={n.y + 15} fontSize="8" letterSpacing="0.14em" className="font-mono" fill="#9499A6">
+            <text x={n.x + r + 8} y={n.y + 15} fontSize="8" letterSpacing="0.14em" className="font-brand-mono" fill="#A1A1A1">
               {n.type.toUpperCase()}
             </text>
           </g>

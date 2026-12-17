@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Navigation from '@/components/site/navigation'
-import LandingFooter from '@/components/landing/landing-footer'
+import SiteFooter from '@/components/home/site-footer'
+import { PageGuides, Seam } from '@/components/home/frame'
 import OntosHero from '@/components/ontos/ontos-hero'
 import Connections from '@/components/ontos/connections'
 import AskDemo from '@/components/ontos/ask-demo'
@@ -16,17 +17,23 @@ export const metadata: Metadata = {
 
 export default function OntosPage() {
   return (
-    <div className="min-h-screen bg-white text-[#050608]">
-      <Navigation theme="light" />
-      <main>
+    <div className="min-h-screen bg-[#FAFAFA] font-brand text-[#0A0A0A]">
+      <Navigation theme="light" contained />
+      <main className="relative">
+        <PageGuides />
         <OntosHero />
+        <Seam />
         <Connections />
+        <Seam />
         <AskDemo />
+        <Seam />
         <Guarantees />
+        <Seam />
         <Developers />
+        <Seam />
         <Waitlist />
       </main>
-      <LandingFooter />
+      <SiteFooter />
     </div>
   )
 }

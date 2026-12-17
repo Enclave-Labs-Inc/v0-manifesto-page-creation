@@ -1,5 +1,5 @@
 import localFont from 'next/font/local'
-import { Inter_Tight, JetBrains_Mono } from 'next/font/google'
+import { Geist, Geist_Mono, Instrument_Serif, Inter_Tight, JetBrains_Mono } from 'next/font/google'
 
 export const liberationSans = localFont({
   src: [
@@ -29,5 +29,27 @@ export const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   weight: ['400', '500'],
   variable: '--font-jetbrains-mono',
+  display: 'swap',
+})
+
+// Home brand type: Geist for precision, Instrument Serif italic as the one
+// expressive voice for contrast lines.
+export const geist = Geist({
+  subsets: ['latin'],
+  variable: '--font-geist',
+  display: 'swap',
+})
+
+export const geistMono = Geist_Mono({
+  subsets: ['latin'],
+  variable: '--font-geist-mono',
+  display: 'swap',
+})
+
+export const instrumentSerif = Instrument_Serif({
+  subsets: ['latin'],
+  weight: '400',
+  style: ['normal', 'italic'],
+  variable: '--font-instrument-serif',
   display: 'swap',
 })

@@ -74,6 +74,22 @@
   --sidebar-ring: oklch(0.439 0 0);
 }
 
+@theme {
+  --font-brand: var(--font-geist), 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-brand-mono: var(--font-geist-mono), 'Geist Mono', ui-monospace, Menlo, monospace;
+  --font-brand-serif: var(--font-instrument-serif), 'Instrument Serif', Georgia, serif;
+
+  /* Signal red: the one accent. It always means "the boundary / the thing to notice": live status,
+     the perimeter, citations, "we are here", the active item, focus. Never a large fill, never an error.
+     signal (UI marks, 3:1+ on light and dark) · signal-ink (text, 5.96:1 on #FAFAFA) · signal-tint (chips). */
+  --color-signal: #e0312b;
+  --color-signal-ink: #b8291f;
+  --color-signal-tint: #f8eae9;
+
+  /* Every Tailwind transition without an explicit curve uses the system ease-out, not the default. */
+  --default-transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
 @theme inline {
   --font-sans: 'Switzer', 'Switzer Variable', var(--font-display), var(--font-liberation-sans), Arial, Helvetica, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, 'JetBrains Mono', 'IBM Plex Mono', Menlo, Monaco, Consolas, monospace;
@@ -193,11 +209,12 @@
   /* Scroll-triggered reveal: each element observes its OWN viewport entry
      and reveals independently as it scrolls in (not all at once when the
      section appears). */
+  /* Fast enough that nothing reads half-faded while you scroll: 450ms fade, 500ms 8px rise. */
   .scroll-reveal {
     opacity: 0;
-    transform: translateY(18px);
-    transition: opacity 700ms cubic-bezier(0.23, 1, 0.32, 1),
-      transform 700ms cubic-bezier(0.23, 1, 0.32, 1);
+    transform: translateY(8px);
+    transition: opacity 450ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 500ms cubic-bezier(0.23, 1, 0.32, 1);
     will-change: opacity, transform;
   }
 
@@ -668,5 +685,417 @@
 @media (prefers-reduced-motion: reduce) {
   .ontos-progress {
     display: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Home (components/home). Motion follows two curves: a strong ease-out
+   for anything entering, and a strong ease-in-out for anything moving
+   on screen. Every animated rule lives behind no-preference so reduced
+   motion resolves straight to the final state.
+   ------------------------------------------------------------------ */
+:root {
+  --home-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --home-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.home-marquee-mask {
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-rise {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(14px);
+    animation: home-rise 900ms var(--home-ease-out) forwards;
+    animation-delay: calc(var(--i, 0) * 70ms + 80ms);
+  }
+  @keyframes home-rise {
+    to {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(0);
+    }
+  }
+
+  /* Scroll reveals stay quick (450ms fade, 500ms 8px rise) and the stagger is capped at 120ms,
+     so a section is fully legible a moment after it enters. */
+  .home-reveal {
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 450ms var(--home-ease-out),
+      transform 500ms var(--home-ease-out);
+    transition-delay: min(var(--d, 0ms), 120ms);
+  }
+  .home-reveal[data-in-view='true'] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .home-marquee-track {
+    animation: home-marquee 48s linear infinite;
+  }
+  @keyframes home-marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  .home-scan {
+    animation: home-scan 3.4s var(--home-ease-in-out) infinite alternate;
+  }
+  @keyframes home-scan {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(var(--scan-distance, 150px));
+    }
+  }
+
+  .home-slot-in {
+    animation: home-slot-in 520ms var(--home-ease-out);
+  }
+  @keyframes home-slot-in {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+      filter: blur(3px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+  }
+
+  .home-pulse {
+    animation: home-pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes home-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  .home-caret {
+    animation: home-caret 1s steps(1) infinite;
+  }
+  @keyframes home-caret {
+    50% {
+      opacity: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-packet {
+    display: none;
+  }
+}
+
+/* Film grain for dark grounds. Breaks up flat black so large dark areas
+   read as material, not as an empty screen. */
+.home-grain {
+  position: relative;
+  isolation: isolate;
+}
+.home-grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Hairline grid, faded out from the center. */
+.home-grid-dark {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(70% 60% at 50% 40%, #000 30%, transparent 100%);
+}
+.home-grid-light {
+  background-image:
+    linear-gradient(to right, rgb(0 0 0 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(0 0 0 / 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(60% 55% at 50% 0%, #000 20%, transparent 100%);
+}
+
+/* Industry grid cells: content settles in with a short stagger. The cell
+   borders stay put so the frame never looks half drawn. */
+@media (prefers-reduced-motion: no-preference) {
+  .home-cell > * {
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 600ms var(--home-ease-out),
+      transform 600ms var(--home-ease-out),
+      color 200ms ease;
+    transition-delay: var(--d, 0ms);
+  }
+  .home-cell[data-in-view='true'] > * {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Footer wordmark: ink halftone fill, wiped in from the baseline. */
+.home-wordmark {
+  background-image: radial-gradient(circle, #0a0a0a 0.9px, transparent 1.15px);
+  background-size: 5px 5px;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-wordmark-wrap {
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 1400ms var(--home-ease-in-out);
+  }
+  .home-wordmark-wrap[data-in-view='true'] {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Footer links: underline draws from the left on hover, retracts to the
+   right on leave. */
+.home-link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  background-position: 100% 100%;
+  transition:
+    background-size 260ms var(--home-ease-out),
+    color 160ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-link:hover {
+    background-size: 100% 1px;
+    background-position: 0% 100%;
+  }
+}
+
+/* Industries: dwell indicator fills along the active tab (horizontal on
+   mobile, vertical beside the desktop index). Linear because it is a timer. */
+.home-dwell {
+  transform-origin: left center;
+  animation-name: home-dwell-x;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@media (min-width: 1024px) {
+  .home-dwell {
+    transform-origin: center top;
+    animation-name: home-dwell-y;
+  }
+}
+@keyframes home-dwell-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes home-dwell-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-panel-in {
+    animation: home-panel-in 380ms var(--home-ease-out);
+  }
+  @keyframes home-panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+      filter: blur(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+  }
+}
+
+/* Home hero (photo frame). Entrance plays once per visit, so it can be a little slower and
+   softer than UI motion: a long settle on the photograph, a short stagger on the type, and the
+   answer card arriving last, as the payoff. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-photo {
+    transform: scale(1.06);
+    animation: hero-photo-settle 1800ms var(--home-ease-out) forwards;
+  }
+  @keyframes hero-photo-settle {
+    to { transform: scale(1); }
+  }
+
+  .hero-rise {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(18px);
+    animation: hero-rise 1000ms var(--home-ease-out) forwards;
+    animation-delay: calc(var(--i, 0) * 80ms + 250ms);
+  }
+  @keyframes hero-rise {
+    to { opacity: 1; filter: blur(0); transform: translateY(0); }
+  }
+
+  .hero-card {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+    animation: hero-card-in 700ms var(--home-ease-out) 650ms forwards;
+  }
+  @keyframes hero-card-in {
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .hero-card-row {
+    opacity: 0;
+    transform: translateY(4px);
+    animation: hero-rise 450ms var(--home-ease-out) forwards;
+    animation-delay: calc(var(--i, 0) * 60ms + 800ms);
+  }
+}
+
+/* Reduced motion: the card still arrives, as a short fade rather than a hard pop. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-card {
+    animation: hero-card-fade 200ms ease-out both;
+  }
+  @keyframes hero-card-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+/* ------------------------------------------------------------------
+   Signal kit: shared accent + motion details for every brand page.
+   One accent (signal red), used sparingly: ~2-5% of a screen.
+   ------------------------------------------------------------------ */
+::selection {
+  background: var(--color-signal-tint);
+  color: var(--color-signal-ink);
+}
+
+/* Focus is about visibility, not brand: a black ring that follows each element's radius, white on
+   photo/dark surfaces (add class "on-dark" to the surface). Red stays reserved for "notice this". */
+.font-brand :focus-visible {
+  outline: 2px solid #0a0a0a;
+  outline-offset: 2px;
+}
+.font-brand .on-dark :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* Live status dot: a solid dot with one soft ring that breathes outward. Decorative, so it can loop,
+   but slowly (2.6s) and only while motion is allowed. Usage: <span class="signal-dot" /> */
+.signal-dot {
+  position: relative;
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--color-signal);
+  flex-shrink: 0;
+}
+.signal-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-signal);
+  opacity: 0;
+}
+
+/* Text link with an underline that draws in from the left on hover (transform only).
+   Usage: <a class="signal-link">…</a> */
+.signal-link {
+  position: relative;
+  text-decoration: none;
+}
+.signal-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: var(--color-signal);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 240ms var(--home-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .signal-link:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+/* Spotlight card: a faint light follows the pointer across the card surface. Set --mx/--my (px)
+   on the element from a pointermove handler; decorative, mouse only. Usage: class="signal-spotlight" */
+.signal-spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.signal-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgb(224 49 43 / 0.06), transparent 60%);
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .signal-spotlight:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Mask reveal for display headlines: each line wipes up from behind a clip edge, then settles.
+   Usage: wrap each line as <span class="signal-line"><span style="--i:n">text</span></span> */
+.signal-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signal-dot::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .signal-dot::after {
+    animation: signal-breathe 2600ms var(--home-ease-out) infinite;
+  }
+  @keyframes signal-breathe {
+    0% { transform: scale(1); opacity: 0.45; }
+    70%, 100% { transform: scale(3.2); opacity: 0; }
+  }
+
+  .signal-line > span {
+    display: block;
+    transform: translateY(105%);
+    animation: signal-line-up 1100ms var(--home-ease-out) forwards;
+    animation-delay: calc(var(--i, 0) * 90ms + 150ms);
+  }
+  @keyframes signal-line-up {
+    to { transform: translateY(0); }
   }
 }

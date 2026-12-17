@@ -1,7 +1,5 @@
 'use client'
 
-import Link from 'next/link'
-import { ArrowUpRight } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 function useReveal<T extends HTMLElement>() {
@@ -31,7 +29,7 @@ function useReveal<T extends HTMLElement>() {
   return { ref, inView }
 }
 
-const graphNodes = [
+const results = [
   { name: 'Dana Okafor', detail: 'Compliance · owns Q2 Risk Review', filled: true },
   { name: 'Sam Reyes', detail: 'Support · handles refund tickets', filled: true },
   {
@@ -55,53 +53,32 @@ export default function KnowledgeGraph() {
             className="scroll-reveal"
           >
             <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#6A6D72]">
-              Why Enclave
+              How it works
             </p>
 
             <h2 className="mt-5 font-display text-[clamp(1.75rem,3.4vw,3.2rem)] font-normal leading-[1.1] tracking-[-0.025em]">
-              <span className="block">Not another search box.</span>
+              <span className="block">How Enclave answers questions.</span>
               <span className="block text-[#6A6D72]">
-                A knowledge graph your team can inspect.
+                Every answer comes with its sources.
               </span>
             </h2>
 
             <p className="mt-8 max-w-[58ch] text-[16px] leading-[1.65] text-[#2A2D33]">
-              Keyword search returns documents and hopes you connect the dots. A
-              knowledge graph connects them for you, and shows its work.
+              Ask something. Enclave looks across every system you&rsquo;ve
+              connected and shows you exactly what came from where. People,
+              documents, conversations. Nothing hidden, nothing invented.
             </p>
 
-            <p className="mt-5 max-w-[58ch] text-[15px] leading-[1.7] text-[#55585D]">
-              Enclave is built on{' '}
-              <span className="font-semibold text-[#111214]">Ontos</span>, our
-              open-source knowledge graph layer. Every answer traces back to the
-              entities, relationships and source documents it came from. When a
-              policy changes in Confluence, a deal moves stage in Salesforce, or
-              an engineer merges a PR, the graph updates. Answers stay current
-              without a reindex job.
-            </p>
-
-            <div className="mt-10 flex flex-wrap items-center gap-5">
-              <Link
-                href="/ontos"
-                className="group inline-flex h-[44px] items-center gap-2 rounded-[6px] border border-[#050608] px-5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#050608] transition-colors duration-200 hover:bg-[#050608] hover:text-[oklch(0.985_0_0)]"
-              >
-                Explore Ontos
-                <ArrowUpRight
-                  className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  strokeWidth={2}
-                />
-              </Link>
+            <p className="mt-6 max-w-[58ch] text-[13px] leading-[1.6] text-[#8A8E95]">
+              Built on{' '}
               <a
                 href="https://github.com/Enclave-Labs-Inc/Ontos"
-                className="group inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#55585D] transition-colors hover:text-[#111214]"
+                className="text-[#55585D] underline underline-offset-4 transition-colors hover:text-[#111214]"
               >
-                GitHub
-                <ArrowUpRight
-                  className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  strokeWidth={2}
-                />
+                Ontos
               </a>
-            </div>
+              , open source.
+            </p>
           </div>
 
           <aside
@@ -119,7 +96,7 @@ export default function KnowledgeGraph() {
             </p>
 
             <div className="mt-7 space-y-5 text-[13px] leading-[1.55] text-[#2A2D33]">
-              {graphNodes.map((node, idx) => (
+              {results.map((node, idx) => (
                 <div
                   key={node.name}
                   data-in-view={card.inView}
@@ -142,7 +119,7 @@ export default function KnowledgeGraph() {
             </div>
 
             <div className="mt-8 border-t border-[#E6E6E1] pt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8A8E95]">
-              3 sources · permissions enforced at retrieval
+              3 sources · only what the person asking is allowed to see
             </div>
           </aside>
         </div>

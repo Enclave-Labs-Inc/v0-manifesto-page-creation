@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { Analytics } from '@vercel/analytics/next'
-import { liberationSans, interTight, jetbrainsMono } from './fonts'
+import { liberationSans, interTight, jetbrainsMono, geist, geistMono, instrumentSerif } from './fonts'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -20,7 +20,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${liberationSans.variable} ${interTight.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" className={`${liberationSans.variable} ${interTight.variable} ${jetbrainsMono.variable} ${geist.variable} ${geistMono.variable} ${instrumentSerif.variable}`}>
       <head>
         <link
           rel="stylesheet"
