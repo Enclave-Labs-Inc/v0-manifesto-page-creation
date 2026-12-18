@@ -10,6 +10,8 @@ export const SITE = {
     'Enclave Labs builds frontier AI for the air-gapped economy: cited answers for defense, finance and healthcare on infrastructure you own.',
   email: 'contact@getenclave.ai',
   github: 'https://github.com/Enclave-Labs-Inc',
+  linkedin: 'https://www.linkedin.com/company/enclavelabs',
+  x: 'https://x.com/enclavelabsai',
   ontosRepo: 'https://github.com/Enclave-Labs-Inc/Ontos',
 }
 
@@ -45,7 +47,7 @@ export const organizationJsonLd = {
     name: 'Shashank Bhardwaj',
     sameAs: ['https://www.linkedin.com/in/shashank-bhardwaj-1a92b9213/'],
   },
-  sameAs: [SITE.github],
+  sameAs: [SITE.linkedin, SITE.x, SITE.github],
   knowsAbout: [
     'Air-gapped AI',
     'On-premises AI deployment',

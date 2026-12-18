@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { useState, type CSSProperties } from 'react'
-import { ArrowUp, Check, Copy } from 'lucide-react'
+import { ArrowUp, Check, Copy, Github, Linkedin } from 'lucide-react'
+import { SITE } from '@/lib/site'
 import EnclaveLogo from '@/components/site/enclave-logo'
 import { useInView, usePrefersReducedMotion } from './use-in-view'
 
@@ -38,6 +39,41 @@ const COLUMNS = [
     ],
   },
 ]
+
+function XIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  )
+}
+
+const SOCIALS = [
+  { label: 'Enclave Labs on LinkedIn', href: SITE.linkedin, Icon: Linkedin },
+  { label: 'Enclave Labs on X', href: SITE.x, Icon: XIcon },
+  { label: 'Enclave Labs on GitHub', href: SITE.github, Icon: Github },
+]
+
+/** Company profiles: the same three URLs the Organization JSON-LD lists in sameAs. */
+function Socials() {
+  return (
+    <ul className="mt-5 flex items-center gap-2" aria-label="Enclave Labs elsewhere">
+      {SOCIALS.map(({ label, href, Icon }) => (
+        <li key={href}>
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer me"
+            aria-label={label}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E5E5] text-[#525252] transition-[transform,color,border-color] duration-150 ease-out active:scale-[0.97] [@media(hover:hover)]:hover:border-[#D4D4D4] [@media(hover:hover)]:hover:text-[#0A0A0A]"
+          >
+            <Icon className="h-4 w-4" strokeWidth={1.75} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 function CopyEmail() {
   const [copied, setCopied] = useState(false)
@@ -128,6 +164,7 @@ export default function SiteFooter() {
             <div className="mt-7">
               <CopyEmail />
             </div>
+            <Socials />
           </div>
 
           <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">

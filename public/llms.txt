@@ -15,6 +15,8 @@ Enclave Labs is not Enclave AI (Tel Aviv, code security), enclave.io or the Encl
 - [Ontos](https://www.getenclave.ai/ontos): Ontos by Enclave Labs, an open-source (Apache-2.0) knowledge graph for apps and agents. Give it documents; it finds the connections and cites every source.
 - [Ontos on GitHub](https://github.com/Enclave-Labs-Inc/Ontos): Source code, Apache-2.0 license.
 - [Enclave Labs on GitHub](https://github.com/Enclave-Labs-Inc): The company's GitHub organization.
+- [Enclave Labs on LinkedIn](https://www.linkedin.com/company/enclavelabs): Company page.
+- [Enclave Labs on X](https://x.com/enclavelabsai): Company account.
 
 ## Company
 
