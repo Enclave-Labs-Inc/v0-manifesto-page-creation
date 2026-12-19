@@ -18,6 +18,16 @@ Enclave Labs is not Enclave AI (Tel Aviv, code security), enclave.io or the Encl
 - [Enclave Labs on LinkedIn](https://www.linkedin.com/company/enclavelabs): Company page.
 - [Enclave Labs on X](https://x.com/enclavelabsai): Company account.
 
+## Security
+
+- [Security](https://www.getenclave.ai/security): What leaves your network (and what doesn't), the deployment architecture, controls, and how to report a vulnerability.
+
+## Guides
+
+- [Running LLMs in air-gapped environments](https://www.getenclave.ai/guides/air-gapped-llms): What has to run inside the perimeter, the hard parts, and how Enclave approaches it.
+- [Enclave vs cloud AI assistants for regulated industries](https://www.getenclave.ai/guides/enclave-vs-cloud-ai-assistants): A criteria-by-criteria comparison of where data, keys, permissions and audit logs live.
+- [Knowledge graphs vs vector search for RAG](https://www.getenclave.ai/guides/knowledge-graph-vs-vector-rag): When similarity search is enough, when typed relationships and provenance matter, and where Ontos fits.
+
 ## Company
 
 - [Manifesto](https://www.getenclave.ai/manifesto): A letter from the founder on why the teams that need AI most are the ones it can't reach, and what Enclave believes about cited, permission-aware AI on infrastructure you own.

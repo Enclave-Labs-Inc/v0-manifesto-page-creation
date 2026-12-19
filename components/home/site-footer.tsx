@@ -15,7 +15,7 @@ const COLUMNS = [
     title: 'Product',
     links: [
       { label: 'Enclave', href: '/#product' },
-      { label: 'Security', href: '/#security' },
+      { label: 'Security', href: '/security' },
       { label: 'Deployment', href: '/#deployment' },
       { label: 'Watch the demo', href: '/demo' },
     ],
@@ -33,6 +33,7 @@ const COLUMNS = [
     title: 'Company',
     links: [
       { label: 'Manifesto', href: '/manifesto' },
+      { label: 'Guides', href: '/guides' },
       { label: 'Design partners', href: BOOK_DEMO },
       { label: 'Book a demo', href: BOOK_DEMO },
       { label: 'Contact', href: `mailto:${EMAIL}` },

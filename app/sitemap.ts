@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import type { MetadataRoute } from 'next'
 import { SITE } from '@/lib/site'
+import { guides } from '@/components/guides/guides-data'
 import { releases } from '@/components/releases/releases-data'
 
 // The page file's last commit date. Builds without git history (e.g. a tarball deploy) get no
@@ -24,6 +25,8 @@ const STATIC_ROUTES: { path: string; file: string; priority: number }[] = [
   { path: '/manifesto', file: 'app/manifesto/page.tsx', priority: 0.8 },
   { path: '/waitlist', file: 'app/waitlist/page.tsx', priority: 0.7 },
   { path: '/releases', file: 'app/releases/page.tsx', priority: 0.7 },
+  { path: '/security', file: 'components/security/security-data.ts', priority: 0.8 },
+  { path: '/guides', file: 'components/guides/guides-data.ts', priority: 0.7 },
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -42,5 +45,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }))
 
-  return [...pages, ...releasePages]
+  const guidePages: MetadataRoute.Sitemap = guides.map((guide) => ({
+    url: `${SITE.url}/guides/${guide.slug}`,
+    lastModified: new Date(guide.isoDate),
+    priority: 0.7,
+  }))
+
+  return [...pages, ...releasePages, ...guidePages]
 }
