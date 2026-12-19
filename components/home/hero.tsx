@@ -196,7 +196,7 @@ export default function HomeHero() {
             <h1 className="text-balance font-brand-serif text-[clamp(3rem,min(6vw_+_1.25rem,10.5svh),6.6rem)] font-normal leading-[0.94] tracking-[-0.025em] text-white">
               <span className="signal-line">
                 <span style={rise(0)}>Frontier AI,</span>
-              </span>
+              </span>{' '}
               <span className="signal-line">
                 <span style={rise(1)}>behind your walls.</span>
               </span>

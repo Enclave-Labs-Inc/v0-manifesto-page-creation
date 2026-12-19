@@ -35,6 +35,8 @@ export default function PageHeader({
         <span className="signal-line">
           <span style={rise(0)}>{title}</span>
         </span>
+        {/* Real space between the visual lines so text extractors read two words, not one. */}
+        {muted && ' '}
         {muted && (
           <span className="signal-line font-brand-serif text-[1.06em] font-normal italic tracking-[-0.015em] text-[#737373]">
             <span style={rise(1)}>{muted}</span>

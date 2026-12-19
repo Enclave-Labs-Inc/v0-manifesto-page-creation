@@ -24,7 +24,7 @@ export default function Opening() {
       <h1 className="mt-6 max-w-[820px] text-balance font-brand text-[clamp(2.4rem,5.4vw,4.6rem)] font-semibold leading-[1] tracking-[-0.045em] text-[#0A0A0A]">
         <span className="signal-line">
           <span style={at(0)}>{OPENING.title}</span>
-        </span>
+        </span>{' '}
         <span className="signal-line">
           <span
             className="font-brand-serif text-[1.06em] font-normal italic tracking-[-0.015em] text-[#737373]"

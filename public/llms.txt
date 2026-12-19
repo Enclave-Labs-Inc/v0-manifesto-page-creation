@@ -1,0 +1,28 @@
+# Enclave (getenclave.ai) — Enclave Labs, Inc.
+
+> Enclave Labs, Inc. builds frontier AI for the air-gapped economy: frontier-grade AI for defense, finance and healthcare that runs on infrastructure the customer owns, up to fully air-gapped. Every answer is cited to its source, and permissions are enforced before search, so a user only ever retrieves what they are already allowed to see. Ontos, its open-source knowledge graph for apps and agents, is Apache-2.0 on GitHub.
+
+Enclave Labs is not Enclave AI (Tel Aviv, code security), enclave.io or the Enclave iOS app. Contact: contact@getenclave.ai. Founder: Shashank Bhardwaj.
+
+## Product
+
+- [Enclave](https://www.getenclave.ai/): Frontier-grade AI for defense, finance and healthcare on infrastructure you own, all the way to fully air-gapped. Every answer cited, every permission enforced.
+- [Demo](https://www.getenclave.ai/demo): A walkthrough of Enclave answering real questions: connect sources, ask in plain language, and follow every claim back to the exact passage, with permissions checked before search.
+- [Waitlist](https://www.getenclave.ai/waitlist): Request access; Enclave is onboarding a small group of design partners first.
+
+## Ontos
+
+- [Ontos](https://www.getenclave.ai/ontos): Ontos by Enclave Labs, an open-source (Apache-2.0) knowledge graph for apps and agents. Give it documents; it finds the connections and cites every source.
+- [Ontos on GitHub](https://github.com/Enclave-Labs-Inc/Ontos): Source code, Apache-2.0 license.
+- [Enclave Labs on GitHub](https://github.com/Enclave-Labs-Inc): The company's GitHub organization.
+- [Enclave Labs on LinkedIn](https://www.linkedin.com/company/enclavelabs): Company page.
+- [Enclave Labs on X](https://x.com/enclavelabsai): Company account.
+
+## Company
+
+- [Manifesto](https://www.getenclave.ai/manifesto): A letter from the founder on why the teams that need AI most are the ones it can't reach, and what Enclave believes about cited, permission-aware AI on infrastructure you own.
+
+## Optional
+
+- [Releases](https://www.getenclave.ai/releases): Milestones, each with the numbers and methodology behind it.
+- [Search that stays in your environment (27 May 2026)](https://www.getenclave.ai/releases/sovereign-search-at-scale): Benchmark report of the retrieval engine on a 1M-chunk synthetic corpus and real AWS S3. About 13 KB read from storage per query (13,609 bytes at 1M chunks, 13,089 at 100K); warm p50 latency of 0.96 ms on real S3 (p90 1.30 ms, p99 1.87 ms); 0.497 Recall@20 on FiQA-2018 versus 0.518 for an in-memory baseline; and a retired claim: permission filtering during search showed no measurable recall advantage.

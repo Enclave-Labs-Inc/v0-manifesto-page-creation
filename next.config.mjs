@@ -4,7 +4,8 @@ const nextConfig = {
     ignoreBuildErrors: true,
   },
   images: {
-    unoptimized: true,
+    // AVIF first (usually 30-50% smaller than WebP for the hero photo), WebP as the fallback.
+    formats: ['image/avif', 'image/webp'],
   },
 }
 

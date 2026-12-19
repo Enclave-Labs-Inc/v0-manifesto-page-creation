@@ -1,9 +1,12 @@
 import { ArrowUpRight } from 'lucide-react'
 import Reveal from '@/components/home/reveal'
+import { Seam } from '@/components/home/frame'
+import Faq from '@/components/aeo/faq'
+import { ONTOS_FAQ } from '@/components/aeo/faq-data'
 import { GITHUB_URL, SIGN_IN_URL, WAITLIST_URL } from './links'
 import { ARROW_NUDGE, PRIMARY_BUTTON, SECONDARY_BUTTON } from './styles'
 
-export default function Waitlist() {
+function WaitlistPanel() {
   return (
     <section id="waitlist" className="scroll-mt-20 bg-white py-28 text-[#0A0A0A] sm:py-36">
       <div className="mx-auto max-w-[1240px] px-5 sm:px-10">
@@ -51,5 +54,16 @@ export default function Waitlist() {
         </Reveal>
       </div>
     </section>
+  )
+}
+
+// The short answers sit just above the ask, so the waitlist reads as the next step.
+export default function Waitlist() {
+  return (
+    <>
+      <Faq id="faq" title="About Ontos." muted="The short answers." items={ONTOS_FAQ} surface="paper" />
+      <Seam />
+      <WaitlistPanel />
+    </>
   )
 }
