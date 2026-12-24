@@ -74,6 +74,30 @@ const ONTOS_REPO: Source = {
   href: 'https://github.com/Enclave-Labs-Inc/Ontos',
 }
 
+const WIZ_MCP_2026: Source = {
+  label: 'Model Context Protocol Security: A Practical Guide for 2026 (updated 21 December 2026)',
+  publisher: 'Wiz',
+  href: 'https://www.wiz.io/academy/ai-security/model-context-protocol-security',
+}
+
+const MCP_AUTHZ_SPEC: Source = {
+  label: 'Authorization Security Considerations (specification 2026-07-28)',
+  publisher: 'Model Context Protocol',
+  href: 'https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations',
+}
+
+const MAGELLAN_MCP_V270: Source = {
+  label: '32 security fixes for the MCP reference servers: check what your agents run (9 December 2026)',
+  publisher: 'Magellan Security',
+  href: 'https://www.magellansec.com/blog/mcp-reference-servers-need-patching',
+}
+
+const I10X_MCP_MEMORY_CVES: Source = {
+  label: 'Four critical mcp-memory-service flaws expose AI memory without login (23 December 2026)',
+  publisher: 'i10X',
+  href: 'https://i10x.ai/news/mcp-memory-service-four-critical-flaws-expose-ai-memory',
+}
+
 export const guides: Guide[] = [
   /* ---------------------------------------------------------------- */
   {
@@ -511,6 +535,168 @@ export const guides: Guide[] = [
       },
     ],
     sources: [RAG_PAPER, W3C_PROV, ONTOS_REPO],
+  },
+
+  /* ---------------------------------------------------------------- */
+  {
+    slug: 'securing-mcp-servers-enterprise-ai',
+    title: 'Securing MCP servers for enterprise AI',
+    seoTitle: 'Securing MCP servers for enterprise AI',
+    description:
+      'How to secure Model Context Protocol servers in enterprise AI: authentication, RFC 8693 delegation, pre-search ACLs, and audit logging inside your VPC.',
+    summary:
+      'Why MCP deployments fail security review, the controls that close the gaps, and how Enclave and Ontos enforce identity, permissions, and audit logging.',
+    date: '24 Dec 2026',
+    isoDate: '2026-12-24',
+    shortAnswer:
+      'Securing Model Context Protocol servers in enterprise AI requires four controls enforced at the server boundary: bind policies that block unauthenticated network exposure, OAuth 2.1 or JWT verification with identity-provider delegation, pre-search permission filtering tied to source ACLs, and central audit logging for both allowed and rejected calls. Wiring checks into individual transports or relying on a shared service account leaves every connected system exposed.',
+    sections: [
+      {
+        id: 'why-mcp-fails-security-review',
+        heading: 'Why are MCP servers failing enterprise security reviews?',
+        answer:
+          'Most early MCP servers were written for local developer laptops, so teams deploy them into shared cloud environments without central authentication, network isolation, or per-user authorization.',
+        blocks: [
+          {
+            type: 'p',
+            text: 'Adoption outpaced security controls in 2026. According to [Wiz](https://www.wiz.io/academy/ai-security/model-context-protocol-security), MCP servers appear in at least 80% of observed cloud environments, and 5% of those environments run at least one internet-facing MCP server.',
+          },
+          {
+            type: 'p',
+            text: 'Recent disclosures show what happens when transport wrappers replace central security boundaries. On 5 December 2026, the MCP project shipped reference servers v2.7.0 with 32 security fixes (20 of the 32 advisories, including all 5 critical ones, were in mcp-server-git), documented by [Magellan Security](https://www.magellansec.com/blog/mcp-reference-servers-need-patching). On 22 December 2026, seven NVD CVEs were published for mcp-memory-service, including four CVSS 9.4 authentication flaws such as CVE-2026-157276 (unauthenticated SSE transport) and CVE-2026-157277 (open OAuth dynamic client registration), reported by [i10X](https://i10x.ai/news/mcp-memory-service-four-critical-flaws-expose-ai-memory).',
+          },
+          {
+            type: 'p',
+            text: 'The pattern across both incidents is the same. Teams attached authentication to individual endpoints or left local defaults open on network interfaces, while connecting the server to internal data with an over-privileged token.',
+          },
+        ],
+      },
+      {
+        id: 'five-failure-modes',
+        heading: 'Which failure modes should security teams audit first?',
+        answer:
+          'Security teams should audit network bind defaults, token delegation, tool-level authorization, upstream connector permissions, and audit coverage before allowing any MCP server near internal data.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Common MCP deployment failure modes and the required control for each.',
+            head: ['Failure mode', 'What breaks in practice', 'Required control'],
+            rows: [
+              [
+                'Unauthenticated network bind',
+                'A server meant for localhost binds to 0.0.0.0 or a reachable VPC port without login checks.',
+                'Refuse non-loopback binds whenever authentication is disabled.',
+              ],
+              [
+                'Asserted user identity',
+                'An agent passes a user ID as a plain tool argument, allowing confused-deputy access to another employee\'s records.',
+                'Verify a bearer JWT from the customer IdP and derive delegation from the RFC 8693 act.sub claim.',
+              ],
+              [
+                'Shared service-account indexing',
+                'One admin OAuth token crawls Slack, Drive, Confluence, or Jira into a shared index that returns restricted passages to any caller.',
+                'Enforce source permissions before search or graph traversal so unauthorized rows never enter model context.',
+              ],
+              [
+                'Transport-only auth wrappers',
+                'Auth runs on one HTTP route while SSE, stdio, or in-process calls bypass the check.',
+                'Enforce verification in both transport middleware and every tool handler, and log rejections at both layers.',
+              ],
+              [
+                'Missing rejection audit logs',
+                'Only successful tool calls are logged, leaving probing and failed delegation attempts invisible to CloudTrail or SIEM pipelines.',
+                'Emit structured audit records for every query, including 401 and 403 rejections.',
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: 'identity-and-delegation',
+        heading: 'How should identity and delegation work between an agent and an MCP server?',
+        answer:
+          'The MCP server must verify a cryptographic token minted by your identity provider and reject any tool argument that claims a different user.',
+        blocks: [
+          {
+            type: 'p',
+            text: 'The [MCP 2026-07-28 authorization specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations) requires OAuth 2.1 communication security, issuer validation, and credentials bound to the issuing authorization server. In an enterprise deployment, that stops a client from forwarding a generic token or spoofing who it represents.',
+          },
+          {
+            type: 'p',
+            text: 'In [Ontos](https://github.com/Enclave-Labs-Inc/Ontos), Enclave Labs\' open-source knowledge-graph runtime, caller authentication supports two strict modes controlled by ONTOS_AUTH_MODE:',
+          },
+          {
+            type: 'list',
+            items: [
+              'In none mode, Ontos refuses any non-loopback network bind unless an operator explicitly sets ONTOS_ALLOW_UNAUTHENTICATED_BIND=1. Local development stays safe by default.',
+              'In jwt mode, every HTTP request must carry a bearer JWT verified against a customer-configured issuer using a pinned public key or issuer JWKS over HTTPS. The user principal comes from the sub claim, and the acting agent comes from the RFC 8693 act.sub claim. If a caller supplies an acting_on_behalf_of argument that disagrees with the verified token, Ontos rejects the request.',
+              'Rejected requests are audited twice: transport middleware logs HTTP 401 and 403 rejections, and per-tool checks log missing tokens on in-process transports.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'permissions-before-search',
+        heading: 'Why must permissions run before search and graph traversal?',
+        answer:
+          'Post-retrieval filtering leaks restricted context into ranking, prompts, or tool outputs, whereas pre-search enforcement removes unauthorized documents and facts before the query executes.',
+        blocks: [
+          {
+            type: 'p',
+            text: 'Filtering answers after an LLM generates them does not protect sensitive records. If a restricted passage enters the context window, prompt injection or indirect phrasing can still extract it.',
+          },
+          {
+            type: 'p',
+            text: 'In Ontos\'s production authorization adapter for OpenFGA, every fact carries an acl_ref string. On each request, the server calls OpenFGA ListObjects once to resolve every ACL the verified caller can view, then passes that list into the database query so filtering executes inside Cypher with no per-edge RPC overhead. In Enclave\'s broader AWS deployment, permissions are enforced before search, data stays inside your VPC, and Enclave principals are excluded from your KMS key policy.',
+          },
+          {
+            type: 'p',
+            text: 'Enforcing permissions at query time is a security boundary, not a ranking optimization. In our [retrieval benchmark report](/releases/sovereign-search-at-scale), we retired an earlier claim that permission filtering during search improved recall after measurements showed no recall gain. Its purpose is strict data isolation.',
+          },
+        ],
+      },
+      {
+        id: 'deployment-checklist',
+        heading: 'What should a CISO verify before approving an MCP deployment?',
+        answer:
+          'Before approving an MCP server for internal data, a CISO should verify network residency, key ownership, central JWT verification, pre-search ACL enforcement, and removable deployment.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              'Confirm the server runs inside your own VPC or on-premise perimeter with no outbound dependency on a vendor cloud.',
+              'Confirm encryption keys stay in your KMS with vendor principals excluded from the key policy.',
+              'Confirm the server rejects non-loopback unauthenticated binds and validates JWT issuer, audience, and RFC 8693 delegation claims centrally.',
+              'Confirm every connector maps source ACLs into pre-search filters rather than indexing behind one shared admin token.',
+              'Confirm both successful queries and auth rejections write to your existing audit log or CloudTrail.',
+            ],
+          },
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: 'Why is an unauthenticated MCP server dangerous inside a private VPC?',
+        a: 'Any compromised workload, lateral-movement script, or misconfigured internal agent inside the VPC can call every exposed tool without login checks. If the MCP server holds a shared connector token, the caller inherits access to every connected repository, channel, or drive.',
+      },
+      {
+        q: 'How does RFC 8693 delegation stop confused-deputy attacks in MCP?',
+        a: 'RFC 8693 token exchange puts the end user in the sub claim and the acting agent in the act.sub claim inside a signed JWT from your identity provider. The MCP server reads identity from the verified token and rejects any tool argument that claims a different user.',
+      },
+      {
+        q: 'Should permissions be checked before or after retrieval?',
+        a: 'Permissions must be checked before retrieval and graph traversal. Pre-search filtering guarantees unauthorized passages and graph facts never reach the model context window.',
+      },
+      {
+        q: 'How does Ontos enforce MCP permissions and audit logs?',
+        a: 'Ontos enforces loopback-only binds when authentication is off, verifies bearer JWTs with RFC 8693 delegation in jwt mode, resolves viewable ACLs per request through OpenFGA ListObjects inside Cypher queries, and logs both allowed queries and 401 or 403 rejections.',
+      },
+      {
+        q: 'Does Enclave require sending enterprise data to an external cloud?',
+        a: 'No. Enclave deploys inside your own AWS account, uses your KMS keys with Enclave principals excluded from the key policy, and supports paths to on-premise and air-gapped environments.',
+      },
+    ],
+    sources: [WIZ_MCP_2026, MCP_AUTHZ_SPEC, MAGELLAN_MCP_V270, I10X_MCP_MEMORY_CVES, ONTOS_REPO],
   },
 ]
 

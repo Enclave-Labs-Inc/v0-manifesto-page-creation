@@ -27,6 +27,7 @@ Enclave Labs is not Enclave AI (Tel Aviv, code security), enclave.io or the Encl
 - [Running LLMs in air-gapped environments](https://www.getenclave.ai/guides/air-gapped-llms): What has to run inside the perimeter, the hard parts, and how Enclave approaches it.
 - [Enclave vs cloud AI assistants for regulated industries](https://www.getenclave.ai/guides/enclave-vs-cloud-ai-assistants): A criteria-by-criteria comparison of where data, keys, permissions and audit logs live.
 - [Knowledge graphs vs vector search for RAG](https://www.getenclave.ai/guides/knowledge-graph-vs-vector-rag): When similarity search is enough, when typed relationships and provenance matter, and where Ontos fits.
+- [Securing MCP servers for enterprise AI](https://www.getenclave.ai/guides/securing-mcp-servers-enterprise-ai): Why MCP deployments fail security review, the controls that close the gaps, and how Enclave and Ontos enforce identity, permissions, and audit logging.
 
 ## Company
 
