@@ -5,12 +5,17 @@ import { TextLink } from '@/components/manifesto/sections/letter'
 // is plain text, so the copy in guides-data stays readable as prose.
 const TOKEN = /\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*/g
 
+/** Let long identifiers wrap after _ or = instead of overflowing or splitting mid-word. */
+export function breakable(text: string) {
+  return text.replace(/([_=])/g, '$1\u200B')
+}
+
 export function Inline({ text }: { text: string }) {
   const out: ReactNode[] = []
   let last = 0
   for (const m of text.matchAll(TOKEN)) {
     const at = m.index ?? 0
-    if (at > last) out.push(text.slice(last, at))
+    if (at > last) out.push(breakable(text.slice(last, at)))
     if (m[1]) {
       const href = m[2]
       out.push(
@@ -27,7 +32,7 @@ export function Inline({ text }: { text: string }) {
     }
     last = at + m[0].length
   }
-  if (last < text.length) out.push(text.slice(last))
+  if (last < text.length) out.push(breakable(text.slice(last)))
   return <>{out}</>
 }
 

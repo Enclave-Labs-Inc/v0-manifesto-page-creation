@@ -50,7 +50,13 @@ function wordCount(guide: Guide) {
       s.heading,
       s.answer,
       ...s.blocks.flatMap((b) =>
-        b.type === 'list' ? b.items : b.type === 'table' ? [...b.head, ...b.rows.flat()] : [b.text],
+        b.type === 'list'
+          ? b.items
+          : b.type === 'table'
+            ? [...b.head, ...b.rows.flat()]
+            : b.type === 'figure'
+              ? [b.alt, b.caption, b.source]
+              : [b.text],
       ),
     ]),
     ...guide.faq.flatMap((f) => [f.q, f.a]),

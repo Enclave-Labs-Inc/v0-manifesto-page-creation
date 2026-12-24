@@ -11,6 +11,7 @@ export type Block =
   | { type: 'list'; items: string[] }
   | { type: 'quote'; text: string; cite: string }
   | { type: 'table'; caption: string; head: string[]; rows: string[][] }
+  | { type: 'figure'; id: string; alt: string; caption: string; source: string }
 
 export type GuideSection = {
   id: string
@@ -562,6 +563,14 @@ export const guides: Guide[] = [
             text: 'Adoption outpaced security controls in 2026. According to [Wiz](https://www.wiz.io/academy/ai-security/model-context-protocol-security), MCP servers appear in at least 80% of observed cloud environments, and 5% of those environments run at least one internet-facing MCP server.',
           },
           {
+            type: 'figure',
+            id: 'mcp-reference-chart',
+            alt: 'Three-panel chart of verified December 2026 MCP exposure and disclosure counts from Wiz, Magellan Security, and i10X.',
+            caption:
+              'Verified December 2026 counts only. Wiz (updated 21 December 2026): MCP servers in at least 80% of observed cloud environments, and 5% of those environments run at least one internet-facing MCP server. Magellan Security (9 December 2026): MCP reference servers v2.7.0 shipped 32 advisories — 5 critical (all in mcp-server-git), 11 high, 9 medium, 7 low; mcp-server-git accounted for 20 of the 32. i10X (22–23 December 2026): seven NVD CVEs for mcp-memory-service, including four CVSS 9.4 critical flaws such as CVE-2026-157276 (unauthenticated SSE) and CVE-2026-157277 (open OAuth DCR), plus three other CVEs in the same batch.',
+            source: 'Wiz; Magellan Security; i10X',
+          },
+          {
             type: 'p',
             text: 'Recent disclosures show what happens when transport wrappers replace central security boundaries. On 5 December 2026, the MCP project shipped reference servers v2.7.0 with 32 security fixes (20 of the 32 advisories, including all 5 critical ones, were in mcp-server-git), documented by [Magellan Security](https://www.magellansec.com/blog/mcp-reference-servers-need-patching). On 22 December 2026, seven NVD CVEs were published for mcp-memory-service, including four CVSS 9.4 authentication flaws such as CVE-2026-157276 (unauthenticated SSE transport) and CVE-2026-157277 (open OAuth dynamic client registration), reported by [i10X](https://i10x.ai/news/mcp-memory-service-four-critical-flaws-expose-ai-memory).',
           },
@@ -632,6 +641,14 @@ export const guides: Guide[] = [
               'In jwt mode, every HTTP request must carry a bearer JWT verified against a customer-configured issuer using a pinned public key or issuer JWKS over HTTPS. The user principal comes from the sub claim, and the acting agent comes from the RFC 8693 act.sub claim. If a caller supplies an acting_on_behalf_of argument that disagrees with the verified token, Ontos rejects the request.',
               'Rejected requests are audited twice: transport middleware logs HTTP 401 and 403 rejections, and per-tool checks log missing tokens on in-process transports.',
             ],
+          },
+          {
+            type: 'figure',
+            id: 'mcp-vpc-boundary',
+            alt: 'Request path inside the customer VPC: agent bearer JWT, transport boundary, per-tool auth guard, pre-search ACL enforcement, and customer KMS plus audit.',
+            caption:
+              'Verified Enclave and Ontos controls inside the customer VPC. The agent presents a bearer JWT whose sub claim is the user principal and whose RFC 8693 act.sub claim is the acting agent. ONTOS_AUTH_MODE=none blocks non-loopback binds; jwt mode verifies issuer and audience with a pinned PEM or HTTPS JWKS. AuthRejectionAuditMiddleware logs 401/403. The per-tool guard rejects mismatched acting_on_behalf_of arguments and audits missing tokens on in-process transports. Pre-search enforcement makes one OpenFGA ListObjects call per request and filters acl_ref in Cypher before retrieval or graph traversal. Customer-managed KMS keys exclude Enclave principals; audit records stay in the customer account.',
+            source: 'Ontos architecture docs and Enclave security page',
           },
         ],
       },
