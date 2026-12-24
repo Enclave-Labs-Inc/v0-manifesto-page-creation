@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import Reveal from '@/components/home/reveal'
 import { TextLink, prose } from '@/components/manifesto/sections/letter'
 import { GUIDE_AUTHOR, guides, type Block, type Guide } from './guides-data'
+import { GuideFigureVisual } from './guide-figures'
 import { Inline } from './inline'
 
 const rise = (i: number) => ({ '--i': i }) as CSSProperties
@@ -14,7 +15,7 @@ function BlockView({ block }: { block: Block }) {
   switch (block.type) {
     case 'p':
       return (
-        <p>
+        <p className="break-words">
           <Inline text={block.text} />
         </p>
       )
@@ -22,7 +23,7 @@ function BlockView({ block }: { block: Block }) {
       return (
         <ul className="space-y-3">
           {block.items.map((item) => (
-            <li key={item.slice(0, 32)} className="relative pl-6">
+            <li key={item.slice(0, 32)} className="relative break-words pl-6">
               <span aria-hidden className="absolute left-0 top-[0.8em] h-px w-3 bg-[#A3A3A3]" />
               <Inline text={item} />
             </li>
@@ -76,6 +77,18 @@ function BlockView({ block }: { block: Block }) {
             </tbody>
           </table>
         </div>
+      )
+    case 'figure':
+      return (
+        <figure className="border border-[#E5E5E5] bg-white p-3 sm:p-4">
+          <div aria-label={block.alt}>
+            <GuideFigureVisual id={block.id} />
+          </div>
+          <figcaption className="mt-3 text-[13px] leading-[1.55] text-[#525252]">
+            <Inline text={block.caption} />
+            <span className={`mt-2 block ${eyebrow} tracking-[0.14em]`}>{block.source}</span>
+          </figcaption>
+        </figure>
       )
   }
 }
