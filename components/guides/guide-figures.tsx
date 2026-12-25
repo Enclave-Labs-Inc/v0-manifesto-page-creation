@@ -297,18 +297,18 @@ export function AclReferenceChart() {
             </li>
           ))}
         </ul>
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <div className="min-w-0 border border-[#E5E5E5] bg-[#FAFAFA] p-2.5">
+        <div className="mt-4 space-y-2">
+          <div className="flex items-baseline justify-between gap-3 border border-[#E5E5E5] bg-[#FAFAFA] px-2.5 py-2">
             <p className="font-brand text-[1.35rem] font-semibold leading-none tracking-[-0.04em] text-[#0A0A0A]">
               0.497
             </p>
-            <p className="mt-1.5 break-words text-[12px] leading-[1.4] text-[#525252]">Recall@20</p>
+            <p className="whitespace-nowrap text-[12px] leading-[1.4] text-[#525252]">Recall@20</p>
           </div>
-          <div className="min-w-0 border border-[#E5E5E5] bg-[#FAFAFA] p-2.5">
+          <div className="flex items-baseline justify-between gap-3 border border-[#E5E5E5] bg-[#FAFAFA] px-2.5 py-2">
             <p className="font-brand text-[1.35rem] font-semibold leading-none tracking-[-0.04em] text-[#0A0A0A]">
               0.518
             </p>
-            <p className="mt-1.5 break-words text-[12px] leading-[1.4] text-[#525252]">in-memory</p>
+            <p className="whitespace-nowrap text-[12px] leading-[1.4] text-[#525252]">in-memory</p>
           </div>
         </div>
         <p className="mt-4 border-t border-[#E5E5E5] pt-3 text-[12.5px] leading-[1.45] text-[#E0312B]">
