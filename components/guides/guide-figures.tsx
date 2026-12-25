@@ -253,12 +253,222 @@ export function McpVpcBoundary() {
   )
 }
 
+/** Verified retrieval-benchmark and Ontos lexical-cache figures. Tracks plot only the cited values. */
+export function AclReferenceChart() {
+  return (
+    <div className="grid gap-3 md:grid-cols-3">
+      <Panel kicker="Enclave benchmark, 27 May 2026" title="Storage read per query">
+        <p className="font-brand text-[2rem] font-semibold leading-none tracking-[-0.04em] text-[#0A0A0A]">~13 KB</p>
+        <dl className="mt-4 space-y-3">
+          <div>
+            <dt className="flex items-baseline justify-between gap-3 text-[13px] leading-[1.4]">
+              <span className="min-w-0 break-words text-[#0A0A0A]">13,089 bytes at 100K chunks</span>
+            </dt>
+            <div className="mt-1.5">
+              <Track value={13089} max={13609} fill={ink} />
+            </div>
+          </div>
+          <div>
+            <dt className="flex items-baseline justify-between gap-3 text-[13px] leading-[1.4]">
+              <span className="min-w-0 break-words text-[#0A0A0A]">13,609 bytes at 1M chunks</span>
+            </dt>
+            <div className="mt-1.5">
+              <Track value={13609} max={13609} fill={ink} />
+            </div>
+          </div>
+        </dl>
+        <p className="mt-4 border-t border-[#E5E5E5] pt-3 text-[12.5px] leading-[1.45] text-[#404040]">
+          Ten times more data increased storage I/O by 1.04x.
+        </p>
+      </Panel>
+
+      <Panel kicker="FiQA-2018 on real AWS S3" title="Warm latency and recall">
+        <ul className="space-y-3">
+          {[
+            { label: '0.96 ms p50', value: 0.96 },
+            { label: '1.30 ms p90', value: 1.3 },
+            { label: '1.87 ms p99', value: 1.87 },
+          ].map((row) => (
+            <li key={row.label}>
+              <div className="mb-1 flex items-baseline justify-between gap-3 text-[13px]">
+                <span className="min-w-0 break-words text-[#0A0A0A]">{row.label}</span>
+              </div>
+              <Track value={row.value} max={1.87} fill={ink} />
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <div className="min-w-0 border border-[#E5E5E5] bg-[#FAFAFA] p-2.5">
+            <p className="font-brand text-[1.35rem] font-semibold leading-none tracking-[-0.04em] text-[#0A0A0A]">
+              0.497
+            </p>
+            <p className="mt-1.5 break-words text-[12px] leading-[1.4] text-[#525252]">Recall@20</p>
+          </div>
+          <div className="min-w-0 border border-[#E5E5E5] bg-[#FAFAFA] p-2.5">
+            <p className="font-brand text-[1.35rem] font-semibold leading-none tracking-[-0.04em] text-[#0A0A0A]">
+              0.518
+            </p>
+            <p className="mt-1.5 break-words text-[12px] leading-[1.4] text-[#525252]">in-memory</p>
+          </div>
+        </div>
+        <p className="mt-4 border-t border-[#E5E5E5] pt-3 text-[12.5px] leading-[1.45] text-[#E0312B]">
+          Permission filtering during search: recall difference +0.001 or smaller. Claim retired.
+        </p>
+      </Panel>
+
+      <Panel kicker="Ontos NetworkX, 50k visible facts" title="Lexical cache per visibility scope">
+        <dl className="space-y-4">
+          <div>
+            <dt className="font-brand-mono text-[11px] uppercase tracking-[0.12em] text-[#737373]">
+              First query in a scope
+            </dt>
+            <dd className="mt-1 font-brand text-[1.75rem] font-semibold leading-none tracking-[-0.04em] text-[#0A0A0A]">
+              about 0.5 s
+            </dd>
+          </div>
+          <div>
+            <dt className="font-brand-mono text-[11px] uppercase tracking-[0.12em] text-[#737373]">
+              Repeat query in the same scope
+            </dt>
+            <dd className="mt-1 font-brand text-[1.75rem] font-semibold leading-none tracking-[-0.04em] text-[#0A0A0A]">
+              about 15 ms
+            </dd>
+          </div>
+        </dl>
+        <ul className="mt-4 space-y-1.5 border-t border-[#E5E5E5] pt-3 text-[12.5px] leading-[1.45] text-[#404040]">
+          <li className="break-words">Scope key: allowed ACLs, ACL subject, as_of.</li>
+          <li>LRU of 8 scopes.</li>
+          <li>Neo4j is not cached.</li>
+        </ul>
+      </Panel>
+    </div>
+  )
+}
+
+const BROKEN_PATH = [
+  {
+    n: '01',
+    title: 'Shared index',
+    lines: ['Search runs across passages indexed by a broad connector account.'],
+  },
+  {
+    n: '02',
+    title: 'Rank and prompt',
+    lines: ['Restricted passages can enter scores and model context.'],
+  },
+  {
+    n: '03',
+    title: 'Late check',
+    lines: ['A filter edits the displayed answer after the model has already seen the text.'],
+  },
+] as const
+
+const ONTOS_PATH = [
+  {
+    n: '01',
+    title: 'Verified caller',
+    lines: ['In jwt mode, sub is the user and RFC 8693 act.sub is the acting agent.'],
+  },
+  {
+    n: '02',
+    title: 'OpenFGA ListObjects',
+    lines: ['One call per request. Relation view. Object type acl. Returns the acl_ref values the caller can view.'],
+  },
+  {
+    n: '03',
+    title: 'Query filter',
+    lines: ['Keeps facts whose acl_ref is in that list, before retrieval or traversal (Cypher on the Neo4j path).'],
+  },
+  {
+    n: '04',
+    title: 'Visibility-scoped cache',
+    lines: [
+      'NetworkX only. Keyed by allowed ACLs, ACL subject, and as_of. Any fact write clears every scope. Neo4j does not use this cache.',
+    ],
+  },
+  {
+    n: '05',
+    title: 'Audit',
+    lines: ['Writes an audit record. A forbidden fact id returns the same null as a missing fact.'],
+  },
+] as const
+
+function PathColumn({
+  heading,
+  stages,
+  caption,
+  captionTone = 'muted',
+}: {
+  heading: string
+  stages: readonly { n: string; title: string; lines: readonly string[] }[]
+  caption?: string
+  captionTone?: 'signal' | 'muted'
+}) {
+  return (
+    <div className="min-w-0">
+      <p className="mb-2 break-words text-[13px] font-medium leading-[1.35] tracking-[-0.015em] text-[#0A0A0A]">
+        {heading}
+      </p>
+      <ol className="space-y-2">
+        {stages.map((stage, i) => (
+          <li key={stage.n}>
+            <Stage {...stage} />
+            {i < stages.length - 1 ? (
+              <div className="flex justify-center py-1">
+                <Arrow down />
+              </div>
+            ) : null}
+          </li>
+        ))}
+      </ol>
+      {caption ? (
+        <p
+          className={`mt-3 break-words text-[12.5px] leading-[1.45] ${
+            captionTone === 'signal' ? 'text-[#E0312B]' : 'text-[#525252]'
+          }`}
+        >
+          {caption}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+/**
+ * Two request paths inside the customer VPC. Desktop reads as two columns; small screens stack
+ * the broken post-retrieval path, then the Ontos path that enforces ACLs before search.
+ */
+export function AclBoundaryPaths() {
+  return (
+    <div className="border border-dashed border-signal bg-[#FAFAFA] p-3 sm:p-4">
+      <div className="mb-3 flex items-center gap-2.5">
+        <span aria-hidden className="h-[6px] w-[6px] bg-signal" />
+        <p className="font-brand-mono text-[10.5px] uppercase tracking-[0.16em] text-[#666666]">Customer VPC</p>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <PathColumn
+          heading="Broken: filter after retrieval"
+          stages={BROKEN_PATH}
+          caption="Restricted text can already be in context."
+          captionTone="signal"
+        />
+        <PathColumn heading="Ontos: enforce before search" stages={ONTOS_PATH} />
+      </div>
+    </div>
+  )
+}
+
 export function GuideFigureVisual({ id }: { id: string }) {
   switch (id) {
     case 'mcp-reference-chart':
       return <McpReferenceChart />
     case 'mcp-vpc-boundary':
       return <McpVpcBoundary />
+    case 'acl-reference-chart':
+      return <AclReferenceChart />
+    case 'acl-boundary-paths':
+      return <AclBoundaryPaths />
     default:
       return null
   }
