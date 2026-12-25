@@ -99,6 +99,60 @@ const I10X_MCP_MEMORY_CVES: Source = {
   href: 'https://i10x.ai/news/mcp-memory-service-four-critical-flaws-expose-ai-memory',
 }
 
+const OWASP_LLM08_2025: Source = {
+  label: 'LLM08:2025 Vector and Embedding Weaknesses',
+  publisher: 'OWASP Gen AI Security Project',
+  href: 'https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/',
+}
+
+const OPENFGA_QUERIES: Source = {
+  label: 'Relationship Queries: Check, Read, Expand, ListObjects and ListUsers',
+  publisher: 'OpenFGA',
+  href: 'https://openfga.dev/docs/interacting/relationship-queries',
+}
+
+const OPENFGA_SEARCH_PERMS: Source = {
+  label: 'Search With Permissions',
+  publisher: 'OpenFGA',
+  href: 'https://openfga.dev/docs/interacting/search-with-permissions',
+}
+
+const ZANZIBAR_ATC19: Source = {
+  label: 'Zanzibar: Google\'s Consistent, Global Authorization System (USENIX ATC 2019)',
+  publisher: 'USENIX',
+  href: 'https://www.usenix.org/conference/atc19/presentation/pang',
+}
+
+const EU_AI_OMNIBUS: Source = {
+  label: 'AI Omnibus enters into force (27 July 2026)',
+  publisher: 'European Commission',
+  href: 'https://digital-strategy.ec.europa.eu/en/news/ai-omnibus-enters-force',
+}
+
+const GDPR_ART5: Source = {
+  label: 'Regulation (EU) 2016/679, Article 5, Principles relating to processing of personal data',
+  publisher: 'EUR-Lex',
+  href: 'https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679',
+}
+
+const EU_AI_ACT_ART12: Source = {
+  label: 'Article 12: Record-keeping',
+  publisher: 'EU Artificial Intelligence Act',
+  href: 'https://artificialintelligenceact.eu/article/12/',
+}
+
+const ONTOS_OPENFGA: Source = {
+  label: 'OpenFGA authorization adapter (ontos/authz/openfga.py)',
+  publisher: 'Enclave Labs on GitHub',
+  href: 'https://github.com/Enclave-Labs-Inc/Ontos/blob/main/ontos/authz/openfga.py',
+}
+
+const ONTOS_LEXICAL: Source = {
+  label: 'Lexical search (BM25), permissions and the visibility-scoped cache',
+  publisher: 'Enclave Labs on GitHub',
+  href: 'https://github.com/Enclave-Labs-Inc/Ontos/blob/main/docs/lexical-search.md',
+}
+
 export const guides: Guide[] = [
   /* ---------------------------------------------------------------- */
   {
@@ -714,6 +768,222 @@ export const guides: Guide[] = [
       },
     ],
     sources: [WIZ_MCP_2026, MCP_AUTHZ_SPEC, MAGELLAN_MCP_V270, I10X_MCP_MEMORY_CVES, ONTOS_REPO],
+  },
+
+  /* ---------------------------------------------------------------- */
+  {
+    slug: 'permission-aware-rag-enterprise-acls',
+    title: 'Permission-aware RAG at the enterprise ACL boundary',
+    seoTitle: 'Permission-aware RAG at the enterprise ACL boundary',
+    description:
+      'Permission-aware RAG should enforce enterprise ACLs before search. How OpenFGA ListObjects, acl_ref filters, and scoped caches keep restricted facts out.',
+    summary:
+      'Why source ACLs have to constrain retrieval before ranking, how Ontos applies OpenFGA ListObjects inside the query, and what the retrieval benchmark did not show.',
+    date: '28 Dec 2026',
+    isoDate: '2026-12-28',
+    shortAnswer:
+      'Permission-aware RAG enforces the caller\'s source ACLs before search and graph traversal, so a restricted passage or fact never enters ranking, the model context, or the answer. Filtering the answer after retrieval is too late if the restricted text already reached the model. In Ontos, one OpenFGA ListObjects call per request returns the ACL references the verified caller can view, and the store query keeps only facts whose acl_ref is in that list.',
+    sections: [
+      {
+        id: 'what-permission-aware-rag-means',
+        heading: 'What does permission-aware RAG mean at the enterprise ACL boundary?',
+        answer:
+          'It means the retrieval step may return only documents and facts the caller could already open in the source system.',
+        blocks: [
+          {
+            type: 'p',
+            text: 'Enterprise search fails a security review when the index is built with one broad connector account and every employee can query the whole index. [OWASP LLM08:2025](https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/) describes the failure directly. Inadequate or misaligned access controls can let a model retrieve and disclose personal data, proprietary information, or other sensitive content. In a shared embedding store, embeddings from one group can be retrieved for another group\'s query.',
+          },
+          {
+            type: 'p',
+            text: 'OWASP\'s mitigation is a permission-aware store, with logical and access partitioning so different classes of users cannot read each other\'s data. It also asks for detailed logs of retrieval activity. Those two controls belong in the query path, before a passage is handed to the model.',
+          },
+          {
+            type: 'p',
+            text: 'The [Enclave security page](/security) states the product rule in the same place. Access rules sync from every connected source and filter results before search runs, not after. People only get answers from documents they could already open.',
+          },
+        ],
+      },
+      {
+        id: 'why-post-retrieval-filtering-leaks',
+        heading: 'Why does filtering after retrieval leak restricted context?',
+        answer:
+          'A filter on the displayed answer does not remove restricted text that ranking, the prompt, or a tool result already used.',
+        blocks: [
+          {
+            type: 'p',
+            text: 'OpenFGA documents one common pattern as [search, then check](https://openfga.dev/docs/interacting/search-with-permissions). The database filters and sorts first. The application then calls Batch Check and drops objects the user cannot access. OpenFGA recommends that pattern when the candidate set is small. It is a valid way to hide a result from a user interface.',
+          },
+          {
+            type: 'p',
+            text: 'It is the wrong boundary for RAG when the retrieved text is placed in the model context before the check. The model can repeat, paraphrase, or be steered toward text that a later filter removes from the screen. Ranking has the same problem in a quieter form. [Ontos lexical search](https://github.com/Enclave-Labs-Inc/Ontos/blob/main/docs/lexical-search.md) computes BM25 statistics only over facts the caller may see. If store-wide statistics were used, forbidden facts would change the scores and the order of visible results, which would reveal that those facts exist.',
+          },
+          {
+            type: 'table',
+            caption: 'Where a permission check sits, and what can still leak.',
+            head: ['Check placement', 'What the query does', 'What can still leak'],
+            rows: [
+              [
+                'After the answer is shown',
+                'The model sees retrieved passages, then a filter edits the reply.',
+                'Restricted text can already be in the prompt, the tool output, or a paraphrase.',
+              ],
+              [
+                'After search, before display',
+                'Search ranks the full candidate set, then Batch Check drops unauthorized hits.',
+                'Scores and result order can reflect documents the caller cannot open. Dropped hits can also leave a short page.',
+              ],
+              [
+                'Before search',
+                'The query is limited to ACL references the caller can view.',
+                'Restricted facts stay out of ranking, traversal, and model context.',
+              ],
+            ],
+          },
+          {
+            type: 'figure',
+            id: 'acl-boundary-paths',
+            alt: 'Two request paths inside a customer VPC. The left path searches first and filters later. The right path resolves OpenFGA ListObjects, filters acl_ref in the query, and reuses a visibility-scoped NetworkX cache.',
+            caption:
+              'Left: a broken post-retrieval path. Search runs over the shared index, restricted passages can enter ranking and model context, and a later check edits what the user sees. Right: the Ontos path inside the customer VPC. The verified caller is resolved with one OpenFGA ListObjects call for the view relation. The returned acl_ref list is applied in the store query before retrieval or traversal. On NetworkX, the lexical index is cached per visibility scope, keyed by allowed ACLs, acl subject, and as_of. Neo4j does not use that cache.',
+            source: 'Ontos openfga.py, Ontos lexical search docs, OpenFGA Search With Permissions',
+          },
+        ],
+      },
+      {
+        id: 'how-acls-apply-before-search',
+        heading: 'How should ACLs be applied before search?',
+        answer:
+          'Resolve the ACL references the caller can view, then constrain the database query with that list before ranking or traversal.',
+        blocks: [
+          {
+            type: 'p',
+            text: 'The [ListObjects API](https://openfga.dev/docs/interacting/relationship-queries) returns the objects of one type that a user has a given relationship with. OpenFGA lists this as Option 3 in Search With Permissions: build a list of IDs, then search. The database filter is restricted to the IDs returned. OpenFGA also warns that ListObjects gets expensive as the authorized set grows, and that relations with `and` or `but not` cost more than relations with `or`.',
+          },
+          {
+            type: 'p',
+            text: 'Ontos uses that shape on ACL references, not on every document id. In [ontos/authz/openfga.py](https://github.com/Enclave-Labs-Inc/Ontos/blob/main/ontos/authz/openfga.py), the object type is `acl`. Each fact carries an `acl_ref`, such as `acl:sensitive`. The relation checked is `view`. The adapter does not distinguish read, write, and approve. The server calls ListObjects once per request and passes the list to the store, so the filter runs in the query. The adapter comment describes that query filter as Cypher, which is the Neo4j path.',
+          },
+          {
+            type: 'p',
+            text: 'Identity has to be verified before that list means anything. In `jwt` mode, Ontos takes the principal from the token `sub` claim and the acting agent from the RFC 8693 `act.sub` claim. An `acting_on_behalf_of` argument that disagrees with the token is rejected. A lookup by id follows the same rule as search. `provenance(fact_id)` returns `null` when the fact is outside the caller\'s ACLs, the same response as a missing fact.',
+          },
+          {
+            type: 'p',
+            text: '[Zanzibar](https://www.usenix.org/conference/atc19/presentation/pang) is Google\'s authorization system for storing and evaluating access control lists across services including Drive and Calendar. Zanzibar reported a 95th-percentile latency below 10 milliseconds and availability above 99.999% over 3 years of production use. Those figures describe Google\'s authorization service. They are not Ontos measurements.',
+          },
+        ],
+      },
+      {
+        id: 'visibility-scoped-cache',
+        heading: 'What does a visibility-scoped cache have to remember?',
+        answer:
+          'A lexical cache is safe only when its key includes the caller\'s visibility, and when a write that changes visibility drops the cached scopes.',
+        blocks: [
+          {
+            type: 'p',
+            text: 'BM25 needs corpus statistics: document count, average length, and how many documents contain each term. Ontos builds those statistics only from facts visible to the caller at the requested `as_of`. A fact counts only if its own ACL allows the caller, both endpoint entities are visible, and the fact is alive at that time.',
+          },
+          {
+            type: 'p',
+            text: '[PR #137](https://github.com/Enclave-Labs-Inc/Ontos/pull/137) caches that NetworkX lexical index per visibility scope. The scope is the allowed ACL set, the ACL subject, and `as_of`. The store keeps the 8 most recently used scopes, in memory only. Any `add_fact`, `close_fact`, `supersede`, or `upsert_entity` drops every cached scope, so the next query rebuilds from current data. At 50k visible facts, the [lexical search docs](https://github.com/Enclave-Labs-Inc/Ontos/blob/main/docs/lexical-search.md) report about 0.5 s for the first query in a scope and about 15 ms for a repeat query in the same scope.',
+          },
+          {
+            type: 'p',
+            text: 'The cache is a NetworkX feature. Neo4j scores each query from the visible facts and does not keep this in-process cache, because another process can write to Neo4j and an unseen write could leave stale ACLs in memory. NetworkX is the in-memory development store. Neo4j is the default for a regulated deployment. A speedup on the development store is not a production latency claim.',
+          },
+          {
+            type: 'figure',
+            id: 'acl-reference-chart',
+            alt: 'Three panels of verified numbers: Enclave retrieval on real AWS S3, the retired permission-filtering recall claim, and the Ontos NetworkX lexical cache at 50k visible facts.',
+            caption:
+              'Verified numbers only. Enclave retrieval benchmark: about 13 KB read per query, 13,089 bytes at 100K chunks and 13,609 bytes at 1M chunks. Warm FiQA-2018 on real AWS S3: 0.96 ms p50, 1.30 ms p90, 1.87 ms p99. Recall@20 was 0.497, versus 0.518 for the in-memory baseline. Across four permission configurations, the recall difference from filtering during search was +0.001 or smaller, and that recall claim was retired. Ontos NetworkX lexical cache at 50k visible facts: about 0.5 s on the first query in a scope, about 15 ms on a repeat query in the same scope. The cache keeps 8 scopes and is not used on Neo4j.',
+            source: 'Enclave sovereign-search-at-scale; Ontos lexical search docs; Ontos PR #137',
+          },
+        ],
+      },
+      {
+        id: 'what-the-benchmark-showed',
+        heading: 'What did the retrieval benchmark actually show about permission filtering?',
+        answer:
+          'Permission filtering during search did not improve recall, so that earlier claim was retired. The filter is there to isolate data.',
+        blocks: [
+          {
+            type: 'p',
+            text: 'The [retrieval benchmark report](/releases/sovereign-search-at-scale) measured about 13 KB read from storage per query: 13,089 bytes at 100K chunks and 13,609 bytes at 1M chunks. On real AWS S3, warm FiQA-2018 latency was 0.96 ms p50, 1.30 ms p90, and 1.87 ms p99. Recall@20 was 0.497, versus 0.518 for an in-memory baseline.',
+          },
+          {
+            type: 'p',
+            text: 'The same report tested permission-aware retrieval across four configurations. The recall difference was +0.001 or smaller. Permission filtering remained correct, and the claim that it improved recall was retired. Treat pre-search ACL enforcement as a data-isolation control. Do not sell it as a ranking gain.',
+          },
+        ],
+      },
+      {
+        id: 'governance-checks',
+        heading: 'What should a CTO or CISO verify before approving enterprise RAG?',
+        answer:
+          'Verify that source ACLs constrain retrieval before the model sees a passage, and that each query leaves an audit record in the customer account.',
+        blocks: [
+          {
+            type: 'p',
+            text: 'GDPR [Article 5](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679) requires personal data to be limited to what is necessary for the purpose, and processed with protection against unauthorized access. Article 5(2) requires the controller to be able to demonstrate compliance. A RAG system that can retrieve another team\'s records fails that test even if the chat window later hides the text.',
+          },
+          {
+            type: 'p',
+            text: 'The EU AI Act is on a later clock for high-risk duties, and the clock is not a reason to skip access control. The [European Commission](https://digital-strategy.ec.europa.eu/en/news/ai-omnibus-enters-force) says the AI Omnibus entered into force on 27 July 2026. High-risk rules for Annex III systems apply from 2 December 2027. High-risk rules for Annex I products apply from 2 August 2028. [Article 12](https://artificialintelligenceact.eu/article/12/) requires high-risk AI systems to allow automatic recording of events over the lifetime of the system. The same page states those two application dates.',
+          },
+          {
+            type: 'list',
+            items: [
+              'Confirm access rules are synced from each source and applied before search, not edited onto the answer afterward.',
+              'Confirm the caller identity comes from a verified token, and that a tool argument cannot name a different user.',
+              'Confirm ranking statistics, caches, and id lookups use the same visibility rule as search.',
+              'Confirm a forbidden fact and a missing fact look the same to the caller.',
+              'Confirm audit records for allowed and rejected queries stay in the customer account.',
+              'Confirm the deployment boundary. Enclave runs in the customer AWS account today, with customer KMS keys and Enclave staff kept out of the key policy. On-premise and fully air-gapped deployment are later steps, not the current default.',
+            ],
+          },
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: 'What is permission-aware RAG?',
+        a: 'Permission-aware RAG limits retrieval to documents and facts the caller is already allowed to open in the source systems. The permission check runs before ranking and before the model receives context.',
+      },
+      {
+        q: 'Why is filtering after retrieval unsafe for enterprise RAG?',
+        a: 'If a restricted passage reaches ranking or the model context, a later filter on the displayed answer cannot reliably remove it. Scores and paraphrases can also reveal that restricted material exists.',
+      },
+      {
+        q: 'How does Ontos apply OpenFGA permissions before search?',
+        a: 'Ontos calls OpenFGA ListObjects once per request for the view relation and receives the ACL references the caller can view. The store query then keeps facts whose acl_ref is in that list, before retrieval or graph traversal.',
+      },
+      {
+        q: 'Does the visibility-scoped lexical cache apply to Neo4j?',
+        a: 'No. The cache is on the NetworkX store. Neo4j can have writers in other processes, so Ontos does not keep that in-process cache there.',
+      },
+      {
+        q: 'Did permission filtering during search improve recall?',
+        a: 'No. The published retrieval benchmark found a recall difference of +0.001 or smaller across four configurations, and the recall-improvement claim was retired. The filter remains in place for data isolation.',
+      },
+      {
+        q: 'Does the EU AI Act delay remove the need for access control?',
+        a: 'No. High-risk Annex III rules apply from 2 December 2027, and Annex I rules apply from 2 August 2028. GDPR duties on minimisation and protection against unauthorized access already apply to personal data in a retrieval system.',
+      },
+    ],
+    sources: [
+      OWASP_LLM08_2025,
+      OPENFGA_QUERIES,
+      OPENFGA_SEARCH_PERMS,
+      ZANZIBAR_ATC19,
+      EU_AI_OMNIBUS,
+      GDPR_ART5,
+      EU_AI_ACT_ART12,
+      ONTOS_REPO,
+      ONTOS_OPENFGA,
+      ONTOS_LEXICAL,
+    ],
   },
 ]
 
