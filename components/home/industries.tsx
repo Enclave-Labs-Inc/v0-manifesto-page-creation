@@ -89,7 +89,7 @@ export default function Industries() {
   }
 
   return (
-    <section className="bg-white py-24 sm:py-32">
+    <section className="bg-[#F3F3F3] py-24 sm:py-32">
       <div className="mx-auto max-w-[1240px] px-5 sm:px-10">
         <SectionHeading
           eyebrow="Who it’s for"
@@ -99,7 +99,7 @@ export default function Industries() {
 
         <div
           ref={sectionRef}
-          className="mt-14 grid border border-[#E5E5E5] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.6fr)]"
+          className="mt-14 grid border border-[#E5E5E5] bg-white lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.6fr)]"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
         >

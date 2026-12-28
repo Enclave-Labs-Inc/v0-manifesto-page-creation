@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Analytics } from '@vercel/analytics/next'
 import { geist, geistMono, instrumentSerif } from './fonts'
 import JsonLd from '@/components/seo/json-ld'
+import PageTransition from '@/components/PageTransition'
 import { SITE, siteJsonLdGraph } from '@/lib/site'
 import './globals.css'
 
@@ -39,7 +40,7 @@ export default function RootLayout({
       </head>
       <body className="bg-[#FAFAFA] text-[#0A0A0A] antialiased font-brand">
         <JsonLd data={siteJsonLdGraph} />
-        {children}
+        <PageTransition>{children}</PageTransition>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

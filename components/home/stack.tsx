@@ -45,7 +45,7 @@ export default function Stack() {
   }, [touched, inView, reduced])
 
   return (
-    <section id="product" className="bg-white py-28 sm:py-36">
+    <section id="product" className="bg-[#F3F3F3] py-28 sm:py-36">
       <div className="mx-auto max-w-[1240px] px-5 sm:px-10">
         <SectionHeading
           eyebrow="The stack"

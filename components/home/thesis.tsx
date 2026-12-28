@@ -15,7 +15,7 @@ function Word({
   progress: MotionValue<number>
   range: [number, number]
 }) {
-  const opacity = useTransform(progress, range, [0.16, 1])
+  const opacity = useTransform(progress, range, [0.42, 1])
   return (
     <motion.span style={{ opacity }}>
       {children}{' '}
@@ -30,15 +30,16 @@ export default function Thesis() {
   const words = THESIS.split(' ')
 
   return (
-    <section className="bg-[#FAFAFA] py-28 sm:py-40">
-      <div className="mx-auto max-w-[1240px] px-5 sm:px-10">
-        <p className="inline-flex items-center gap-2.5 font-brand-mono text-[11px] uppercase tracking-[0.22em] text-[#666666]">
+    <section className="on-dark relative overflow-hidden bg-[#0A0A0A] py-28 text-[#EDEDED] sm:py-40">
+      <div aria-hidden className="home-grid-dark pointer-events-none absolute inset-0" />
+      <div className="relative z-[2] mx-auto max-w-[1240px] px-5 sm:px-10">
+        <p className="inline-flex items-center gap-2.5 font-brand-mono text-[11px] uppercase tracking-[0.22em] text-[#A1A1A1]">
           <span aria-hidden className="h-[6px] w-[6px] bg-signal" />
           Why Enclave exists
         </p>
         <p
           ref={ref}
-          className="mt-8 max-w-[1080px] font-brand text-[clamp(1.75rem,3.9vw,3.25rem)] font-medium leading-[1.14] tracking-[-0.032em] text-[#0A0A0A]"
+          className="mt-8 max-w-[1080px] font-brand text-[clamp(1.75rem,3.9vw,3.25rem)] font-medium leading-[1.14] tracking-[-0.032em] text-[#F5F5F5]"
         >
           {reduce
             ? THESIS

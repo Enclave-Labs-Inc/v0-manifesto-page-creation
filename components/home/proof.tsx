@@ -100,7 +100,7 @@ export default function Proof() {
   const [ref, inView] = useInView<HTMLDivElement>()
 
   return (
-    <section className="bg-[#FAFAFA] py-28 sm:py-36">
+    <section className="bg-[#F3F3F3] py-28 sm:py-36">
       <div className="mx-auto max-w-[1240px] px-5 sm:px-10">
         <SectionHeading
           eyebrow="Measure in public"

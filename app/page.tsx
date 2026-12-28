@@ -50,6 +50,7 @@ export default function Home() {
         <Industries />
         <Seam />
         <Thesis />
+        <Seam />
         <SecurityBento />
         <Seam />
         <Stack />
