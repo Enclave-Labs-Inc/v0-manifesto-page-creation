@@ -459,6 +459,130 @@ export function AclBoundaryPaths() {
   )
 }
 
+const BYOC_AUDIT_ROWS = [
+  {
+    label: 'Governance, Compliance and Scope (GCS)',
+    value: 25,
+    note: '47.2% of core',
+    fill: ink,
+  },
+  {
+    label: 'Operation, Performance and Supervision (OPS)',
+    value: 14,
+    note: '26.4%',
+    fill: ink,
+  },
+  {
+    label: 'Design, Engineering and Integration (DEI)',
+    value: 11,
+    note: '20.8%',
+    fill: ink,
+  },
+  {
+    label: 'Deployment, Verification, Retirement (DEP, VAV, RET)',
+    value: 3,
+    note: '1 each',
+    fill: ink,
+  },
+  {
+    label: 'Cloud Infrastructure Module (GCS.2.5, GCS.2.6)',
+    value: 2,
+    note: 'C5 link',
+    fill: signal,
+  },
+] as const
+
+/** Verified BSI A5 v1.0 OSCAL 1.2.3 control distribution. Tracks scale against the largest domain. */
+export function ByocAuditControlsChart() {
+  return (
+    <Panel kicker="BSI A5 v1.0, 23 December 2026" title="55 machine-readable OSCAL 1.2.3 controls">
+      <ul className="space-y-3.5">
+        {BYOC_AUDIT_ROWS.map((row) => (
+          <li key={row.label}>
+            <div className="mb-1 flex items-start justify-between gap-3 text-[13px]">
+              <span className="min-w-0 break-words leading-[1.4] text-[#0A0A0A]">{row.label}</span>
+              <span className="shrink-0 font-brand-mono tabular-nums text-[#0A0A0A]">{row.value}</span>
+            </div>
+            <p className="mb-1.5 text-[12px] leading-[1.4] text-[#737373]">{row.note}</p>
+            <Track value={row.value} max={25} fill={row.fill} />
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 border-t border-[#E5E5E5] pt-3 text-[12.5px] leading-[1.45] text-[#404040]">
+        GCS.2.5 and GCS.2.6 link AI audits directly to BSI C5 user-entity controls.
+      </p>
+    </Panel>
+  )
+}
+
+const VENDOR_BYOC_PATH = [
+  {
+    n: '01',
+    title: 'Vendor control plane',
+    lines: ['Hosted outside your VPC for auth, config, and upgrades.'],
+  },
+  {
+    n: '02',
+    title: 'Inbound or pull link',
+    lines: ['Connects vendor control plane to your cloud data plane.'],
+  },
+  {
+    n: '03',
+    title: 'Shared key or log split',
+    lines: ['KMS access or audit logs may span vendor and customer accounts.'],
+  },
+] as const
+
+const ENCLAVE_BYOC_PATH = [
+  {
+    n: '01',
+    title: 'One deployable in your AWS account',
+    lines: ['Runs next to your object storage and Postgres database.'],
+  },
+  {
+    n: '02',
+    title: 'Customer KMS keys',
+    lines: ['Enclave staff are kept out of your key policy.'],
+  },
+  {
+    n: '03',
+    title: 'Approved model in your account',
+    lines: ['Amazon Bedrock, Azure OpenAI, or Vertex AI.'],
+  },
+  {
+    n: '04',
+    title: 'Pre-search ACLs and local audit',
+    lines: ['Tamper-evident audit logs stay in your account; Enclave Labs has no path in.'],
+  },
+] as const
+
+/**
+ * Two BYOC postures inside the customer AWS account. Desktop reads as two columns; small screens
+ * stack vendor-managed BYOC, then the isolated in-account Enclave path.
+ */
+export function ByocBoundaryComparison() {
+  return (
+    <div className="border border-dashed border-signal bg-[#FAFAFA] p-3 sm:p-4">
+      <div className="mb-3 flex items-center gap-2.5">
+        <span aria-hidden className="h-[6px] w-[6px] bg-signal" />
+        <p className="font-brand-mono text-[10.5px] uppercase tracking-[0.16em] text-[#666666]">
+          Customer AWS Account
+        </p>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <PathColumn
+          heading="Vendor-managed BYOC"
+          stages={VENDOR_BYOC_PATH}
+          caption="Control plane sits outside your boundary."
+          captionTone="signal"
+        />
+        <PathColumn heading="Isolated in-account: Enclave" stages={ENCLAVE_BYOC_PATH} />
+      </div>
+    </div>
+  )
+}
+
 export function GuideFigureVisual({ id }: { id: string }) {
   switch (id) {
     case 'mcp-reference-chart':
@@ -469,6 +593,10 @@ export function GuideFigureVisual({ id }: { id: string }) {
       return <AclReferenceChart />
     case 'acl-boundary-paths':
       return <AclBoundaryPaths />
+    case 'byoc-audit-controls-chart':
+      return <ByocAuditControlsChart />
+    case 'byoc-boundary-comparison':
+      return <ByocBoundaryComparison />
     default:
       return null
   }
