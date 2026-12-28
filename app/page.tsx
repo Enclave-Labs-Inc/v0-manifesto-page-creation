@@ -41,7 +41,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-[#FAFAFA] font-brand text-[#0A0A0A]">
       <JsonLd data={softwareApplication} />
-      <Navigation theme="light" contained />
+      <Navigation overlay="hero" contained />
 
       <main className="relative">
         <PageGuides />

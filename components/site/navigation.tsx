@@ -22,20 +22,35 @@ interface NavigationProps {
   theme?: 'light' | 'dark'
   /** Match the home page's 1240px content frame instead of the wide shell. */
   contained?: boolean
+  /** Homepage only: light-on-dark over the dark hero, then the light scrolled bar. */
+  overlay?: 'hero'
 }
 
-export default function Navigation({ theme = 'light', contained = false }: NavigationProps) {
+export default function Navigation({ theme = 'light', contained = false, overlay }: NavigationProps) {
   const pathname = usePathname()
-  const isDark = theme === 'dark'
   const [hasScrolled, setHasScrolled] = useState(false)
+  const [overHero, setOverHero] = useState(overlay === 'hero')
   const [menuOpen, setMenuOpen] = useState(false)
+  const isDark = theme === 'dark' || (overlay === 'hero' && overHero)
 
   useEffect(() => {
-    const updateScrolled = () => setHasScrolled(window.scrollY > 12)
+    const updateScrolled = () => {
+      const y = window.scrollY
+      setHasScrolled(y > 12)
+      if (overlay === 'hero') {
+        const hero = document.getElementById('hero')
+        const heroBottom = hero ? hero.getBoundingClientRect().bottom : 0
+        setOverHero(heroBottom > 72)
+      }
+    }
     updateScrolled()
     window.addEventListener('scroll', updateScrolled, { passive: true })
-    return () => window.removeEventListener('scroll', updateScrolled)
-  }, [])
+    window.addEventListener('resize', updateScrolled)
+    return () => {
+      window.removeEventListener('scroll', updateScrolled)
+      window.removeEventListener('resize', updateScrolled)
+    }
+  }, [overlay, pathname])
 
   // Close mobile menu on route change
   useEffect(() => {
@@ -77,7 +92,7 @@ export default function Navigation({ theme = 'light', contained = false }: Navig
           href="/"
           className="flex-shrink-0 transition-transform duration-150 ease-out active:scale-[0.97]"
         >
-          <EnclaveLogo theme={theme} />
+          <EnclaveLogo theme={isDark ? 'dark' : 'light'} />
         </Link>
 
         <div className="ml-auto hidden items-center gap-9 md:flex">
@@ -92,7 +107,7 @@ export default function Navigation({ theme = 'light', contained = false }: Navig
                 className={cn(
                   'relative inline-block text-[11px] font-medium uppercase tracking-[0.18em] transition-[color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]',
                   isDark
-                    ? 'text-[#8F8F8F] [@media(hover:hover)]:hover:text-[#EDEDED]'
+                    ? 'text-[#D4D4D4] [@media(hover:hover)]:hover:text-white'
                     : 'text-[#525252] [@media(hover:hover)]:hover:text-[#0A0A0A]',
                   isActive && (isDark ? 'text-[#EDEDED]' : 'text-[#050608]'),
                 )}
