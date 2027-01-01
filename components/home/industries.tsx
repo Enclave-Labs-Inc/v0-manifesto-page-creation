@@ -5,56 +5,39 @@ import { Lock } from 'lucide-react'
 import { SectionHeading } from './reveal'
 import { useInView, usePrefersReducedMotion } from './use-in-view'
 
-// Illustrative scenarios. Each names the rules the buyer answers to; none
-// claims a certification Enclave holds.
+// Illustrative scenarios. Each names the operating constraint, not a certification.
 const INDUSTRIES = [
   {
-    name: 'Defense',
-    audience: 'people cleared for the program',
-    rules: 'ITAR · CMMC',
-    question: 'Which program documents still reference revision C of the export-controlled spec?',
-    sources: ['PLM exports', 'Engineering wiki', 'Contract library', 'Scanned drawings'],
-    inside: 'Technical data stays on systems you control, and answers only reach people cleared for the program.',
-  },
-  {
-    name: 'Banking',
-    audience: 'model risk and audit',
-    rules: 'GLBA · SR 11-7',
-    question: 'Which models are in scope for the next validation cycle, and who signed off on the last one?',
-    sources: ['Model inventory', 'Validation reports', 'Committee minutes', 'Risk wiki'],
-    inside: 'Customer financial data never leaves your account, and model risk records keep their full audit trail.',
-  },
-  {
-    name: 'Healthcare',
-    audience: 'utilization management',
-    rules: 'HIPAA',
-    question: 'What is our current prior-authorization policy for outpatient MRI on the Midwest plan?',
-    sources: ['Policy PDFs', 'Payer contracts', 'Clinical guidelines', 'Ops tickets'],
-    inside: 'Protected health information stays inside your environment, filtered to each person’s existing access.',
-  },
-  {
-    name: 'Pharma',
-    audience: 'quality assurance',
-    rules: 'GxP · 21 CFR Part 11',
-    question: 'Which batch records mention deviation DV‑2291, and what corrective action was approved?',
-    sources: ['Quality system', 'Batch records', 'Lab notebooks', 'SOP library'],
-    inside: 'Regulated records keep their provenance, and every query is written to an audit record.',
+    name: 'Government',
+    audience: 'staff inside the agency boundary',
+    rules: 'Data cannot leave',
+    question: 'Which case files still cite the superseded records schedule, and who last updated them?',
+    sources: ['Case files', 'Policy library', 'Internal wiki', 'Scanned records'],
+    inside: 'Agency records stay inside the VPC or the air-gapped data center. Models run on GPUs the agency owns. Every model call writes an audit record.',
   },
   {
     name: 'Energy',
-    audience: 'field operations',
-    rules: 'NERC CIP',
+    audience: 'operators on the control network',
+    rules: 'Own GPUs required',
     question: 'What is the current lockout procedure for the transformers at substation 14?',
     sources: ['Maintenance manuals', 'Runbooks', 'Work orders', 'Scanned field notes'],
-    inside: 'Operational documents stay on infrastructure you own, away from vendor clouds.',
+    inside: 'Operational documents and prompts stay on infrastructure you own. Inference runs on your GPUs. Each call is written to the audit record.',
   },
   {
-    name: 'Legal',
-    audience: 'the matter team',
-    rules: 'Privilege · ethical walls',
-    question: 'Have we advised this client on change-of-control clauses before, and what did we conclude?',
-    sources: ['Document management', 'Matter email', 'Precedent bank', 'Billing notes'],
-    inside: 'Privileged work product stays in-house, and ethical walls carry through to every answer.',
+    name: 'Defense',
+    audience: 'people cleared for the program',
+    rules: 'Audit per model call',
+    question: 'Which program documents still reference revision C of the controlled spec?',
+    sources: ['PLM exports', 'Engineering wiki', 'Contract library', 'Scanned drawings'],
+    inside: 'Technical data stays on systems you control. Models run on your GPUs. Every call through the gateway writes a tamper-evident audit record.',
+  },
+  {
+    name: 'Banks',
+    audience: 'model risk and internal audit',
+    rules: 'Boundary and audit',
+    question: 'Which models are in scope for the next validation cycle, and who signed off on the last one?',
+    sources: ['Model inventory', 'Validation reports', 'Committee minutes', 'Risk wiki'],
+    inside: 'Customer and model-risk data stay inside the bank boundary. Inference runs on GPUs the bank owns. Every model call is logged.',
   },
 ]
 
@@ -93,8 +76,8 @@ export default function Industries() {
       <div className="mx-auto max-w-[1240px] px-5 sm:px-10">
         <SectionHeading
           eyebrow="Who it’s for"
-          title="Built for teams that answer to a regulator."
-          muted="Not a vendor’s cloud."
+          title="Built for teams whose data cannot leave."
+          muted="Government, energy, defense, banks."
         />
 
         <div
@@ -205,7 +188,7 @@ export default function Industries() {
 
               <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#E5E5E5] pt-5 font-brand-mono text-[11px] uppercase tracking-[0.12em] text-[#737373]">
                 <span className="inline-flex items-center gap-2 text-[#0A0A0A]">
-                  <span className="h-1.5 w-1.5 bg-[#0A0A0A]" /> Cited answer
+                  <span className="h-1.5 w-1.5 bg-[#0A0A0A]" /> Model call on your GPUs
                 </span>
                 <span>Visible only to {current.audience}</span>
                 <span>Logged to the audit trail</span>

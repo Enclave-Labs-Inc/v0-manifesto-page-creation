@@ -8,7 +8,7 @@ import { SITE, ORG_ID } from '@/lib/site'
 
 const TITLE = 'Product demo'
 const DESCRIPTION =
-  'Watch Enclave in 86 seconds: connect sources, index on your own storage, ask in plain language and trace every claim to its exact passage, with an audit log.'
+  'Watch an Enclave application walkthrough in 86 seconds: connect sources, ask in plain language, trace claims to passages, and write an audit log. Retrieval is one tool on the platform.'
 
 export const metadata: Metadata = {
   title: TITLE,

@@ -9,7 +9,7 @@ import './globals.css'
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: 'Enclave · Frontier AI for the air-gapped economy',
+    default: 'Enclave · Sovereign inference on GPUs you own',
     template: '%s · Enclave',
   },
   description: SITE.description,

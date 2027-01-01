@@ -7,28 +7,28 @@ import { useInView, usePrefersReducedMotion } from './use-in-view'
 // Top of the list is the top of the stack.
 const LAYERS = [
   {
-    name: 'Enclave',
-    role: 'The answer engine',
-    body: 'One place to ask what the company knows. Cited, confidence-scored answers filtered by each person’s existing access.',
-    status: 'Building v1.0',
+    name: 'Gateway',
+    role: 'Governed model calls',
+    body: 'An OpenAI-compatible gateway sits in front of inference. Phase 1 writes a tamper-evident audit record for every call. This phase is in build.',
+    status: 'In build',
   },
   {
-    name: 'Retrieval engine',
-    role: 'What documents say',
-    body: 'A Rust shard store that keeps the index in your own object storage. Memory is only a cache.',
-    status: 'Benchmarked',
+    name: 'GPU inference',
+    role: 'Models on your hardware',
+    body: 'Qwen3, gpt-oss and DeepSeek run on GPUs the customer owns, inside a VPC or an air-gapped data center.',
+    status: 'Customer GPUs',
+  },
+  {
+    name: 'Retrieval',
+    role: 'One tool, not the product',
+    body: 'When an application needs private documents, retrieval can fetch permitted passages. Permissions and ACL land in Phase 2.',
+    status: 'Phase 2',
   },
   {
     name: 'Ontos',
-    role: 'How things connect',
-    body: 'A knowledge graph where every fact keeps its source and its history, and every query leaves an audit record.',
+    role: 'Knowledge-graph tool',
+    body: 'Open-source graph layer for apps and agents. Apache-2.0. Install with pip install enclave-ontos.',
     status: 'Open source',
-  },
-  {
-    name: 'Enclave Scribe',
-    role: 'Reading every document',
-    body: 'A self-hosted document model for scans, PDFs, handwriting and multilingual text.',
-    status: 'In training',
   },
 ]
 
@@ -49,8 +49,8 @@ export default function Stack() {
       <div className="mx-auto max-w-[1240px] px-5 sm:px-10">
         <SectionHeading
           eyebrow="The stack"
-          title="Four layers. One knowledge layer."
-          muted="Each one stands on its own."
+          title="Four layers. One inference platform."
+          muted="Retrieval is a tool in the stack."
         />
 
         <div ref={ref} className="mt-16 grid items-center gap-14 lg:grid-cols-[1fr_1.05fr]">

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 }
 
 const LINKS = [
-  { href: '/', label: 'Home', note: 'Frontier AI for the air-gapped economy' },
+  { href: '/', label: 'Home', note: 'Sovereign inference on GPUs you own' },
   { href: '/manifesto', label: 'Manifesto', note: 'Why we’re building Enclave' },
   { href: '/releases', label: 'Releases', note: 'What we’ve shipped, with the numbers' },
 ]

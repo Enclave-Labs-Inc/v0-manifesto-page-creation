@@ -1,13 +1,13 @@
 // One source for the site's identity: the canonical host, names and the Organization/WebSite
 // JSON-LD every page can point at by @id. "Enclave" alone collides with other companies, so the
-// structured data always pairs it with Enclave Labs and the air-gapped category.
+// structured data always pairs it with Enclave Labs and the sovereign inference category.
 
 export const SITE = {
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.getenclave.ai').replace(/\/$/, ''),
   name: 'Enclave',
   legalName: 'Enclave Labs, Inc.',
   description:
-    'Enclave Labs builds frontier AI for the air-gapped economy: cited answers for defense, finance and healthcare on infrastructure you own.',
+    'Enclave is a sovereign inference platform. Frontier open-weight models run on GPUs the customer owns, inside a VPC or an air-gapped data center.',
   email: 'contact@getenclave.ai',
   github: 'https://github.com/Enclave-Labs-Inc',
   linkedin: 'https://www.linkedin.com/company/enclavelabs',
@@ -33,8 +33,8 @@ export const organizationJsonLd = {
     height: 800,
   },
   description:
-    'Enclave Labs builds frontier-grade AI for defense, finance and healthcare that runs on infrastructure the customer owns, up to fully air-gapped. Every answer is cited, and permissions are enforced before search.',
-  slogan: 'Frontier AI for the air-gapped economy',
+    'Enclave Labs builds a sovereign inference platform. Frontier open-weight models run on the customer\'s own GPUs, inside their VPC or an air-gapped data center, behind a governed OpenAI-compatible gateway.',
+  slogan: 'Sovereign inference on GPUs you own',
   email: SITE.email,
   contactPoint: {
     '@type': 'ContactPoint',
@@ -49,11 +49,12 @@ export const organizationJsonLd = {
   },
   sameAs: [SITE.linkedin, SITE.x, SITE.github],
   knowsAbout: [
+    'Sovereign inference',
+    'Open-weight models',
+    'On-premises GPU inference',
     'Air-gapped AI',
-    'On-premises AI deployment',
+    'OpenAI-compatible gateway',
     'Knowledge graphs',
-    'Retrieval-augmented generation',
-    'Permission-aware retrieval',
   ],
 }
 

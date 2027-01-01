@@ -27,14 +27,14 @@ function ClosingPanel() {
         </Reveal>
         <Reveal delay={60}>
           <h2 className="mx-auto mt-6 max-w-[18ch] text-[clamp(2.5rem,6.2vw,5.4rem)] leading-[0.98] tracking-[-0.045em]">
-            <span className="font-brand font-semibold">Bring AI inside</span>{' '}
-            <span className="font-brand-serif font-normal italic tracking-[-0.02em] text-[#737373]">your walls.</span>
+            <span className="font-brand font-semibold">Run models on</span>{' '}
+            <span className="font-brand-serif font-normal italic tracking-[-0.02em] text-[#737373]">GPUs you own.</span>
           </h2>
         </Reveal>
         <Reveal delay={120}>
           <p className="mx-auto mt-7 max-w-[54ch] text-[17px] leading-[1.65] text-[#525252]">
-            We’re working with a small group of regulated teams whose knowledge can’t leave their environment.
-            You get early access and a direct line to the people building it.
+            We are working with a small group of government, energy, defense and bank teams whose data cannot leave
+            their boundary. You get early access and a direct line to the people building Phase 1.
           </p>
         </Reveal>
         <Reveal delay={180}>

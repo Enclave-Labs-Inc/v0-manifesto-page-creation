@@ -14,7 +14,12 @@ const SOURCES = [
   { n: 2, name: '#risk-committee', icon: '/brand/slack.svg' },
 ]
 
-const PROOF = ['Runs fully air-gapped', 'Nothing phones home', 'Every answer cited', 'Permissions enforced before search']
+const PROOF = [
+  'Models on GPUs you own',
+  'VPC or air-gapped data center',
+  'OpenAI-compatible gateway',
+  'Audit record for every call',
+]
 
 /** Citation numeral. `linked` draws a red underline when its source chip is hovered or focused. */
 function Cite({ n, linked }: { n: number; linked: boolean }) {
@@ -38,7 +43,7 @@ function Cite({ n, linked }: { n: number; linked: boolean }) {
   )
 }
 
-/** A real Enclave answer from inside a disconnected network, laid over the photograph. */
+/** An application answer from a model call that stayed inside the customer boundary. */
 function AnswerCard() {
   const cardRef = useRef<HTMLDivElement>(null)
   const [linked, setLinked] = useState<number | null>(null)
@@ -84,10 +89,10 @@ function AnswerCard() {
       className="w-[360px] overflow-hidden rounded-[18px] border border-white/80 bg-white/[0.94] min-[1360px]:w-[380px] text-[#0A0A0A] shadow-[0_1px_0_rgb(255_255_255/0.6)_inset,0_30px_80px_-24px_rgb(10_20_30/0.55)] backdrop-blur-md"
     >
       <div className="flex items-center justify-between border-b border-black/[0.06] px-4 py-2.5">
-        <span className="font-brand-mono text-[11px] uppercase tracking-[0.14em] text-[#0A0A0A]/70">Ask Enclave</span>
+        <span className="font-brand-mono text-[11px] uppercase tracking-[0.14em] text-[#0A0A0A]/70">Gateway call</span>
         <span className="inline-flex items-center gap-1.5 font-brand-mono text-[11px] text-[#0A0A0A]/70">
           <span aria-hidden className="signal-dot" />
-          air-gapped · 0 outbound
+          inside the VPC · audited
         </span>
       </div>
 
@@ -129,7 +134,7 @@ function AnswerCard() {
           style={rise(3)}
         >
           <ShieldCheck className="mt-px h-3.5 w-3.5 shrink-0 text-[#0A0A0A]" strokeWidth={2} />
-          <span className="text-pretty">Board minutes skipped: you don&rsquo;t have access to that source.</span>
+          <span className="text-pretty">Audit receipt written. Board minutes skipped: you do not have access to that source.</span>
         </p>
       </div>
     </div>
@@ -195,10 +200,10 @@ export default function HomeHero() {
           <div className="max-w-[820px]">
             <h1 className="text-balance font-brand-serif text-[clamp(3rem,min(6vw_+_1.25rem,10.5svh),6.6rem)] font-normal leading-[0.94] tracking-[-0.025em] text-white">
               <span className="signal-line">
-                <span style={rise(0)}>Frontier AI,</span>
+                <span style={rise(0)}>Frontier models,</span>
               </span>{' '}
               <span className="signal-line">
-                <span style={rise(1)}>behind your walls.</span>
+                <span style={rise(1)}>on your GPUs.</span>
               </span>
             </h1>
 
@@ -206,8 +211,8 @@ export default function HomeHero() {
               className="hero-rise mt-5 max-w-[52ch] text-[16.5px] leading-[1.55] text-white/80 sm:text-[18px]"
               style={rise(2)}
             >
-              The most valuable data never reaches the cloud. Enclave brings frontier&#8209;grade AI to defense, finance and
-              healthcare on infrastructure you own, all the way to fully&nbsp;air&#8209;gapped.
+              Enclave is a sovereign inference platform. Qwen3, gpt-oss and DeepSeek run on GPUs you own, inside your VPC
+              or an air-gapped data center, behind a governed OpenAI-compatible gateway.
             </p>
 
             <div className="hero-rise mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 max-sm:flex-col max-sm:items-start max-sm:gap-y-1" style={rise(3)}>
@@ -240,7 +245,7 @@ export default function HomeHero() {
             >
               <span aria-hidden className="signal-dot" />
               <span>
-                air-gapped · 0 outbound · <span className="max-[420px]:hidden">every answer </span>cited
+                your GPUs · gateway · <span className="max-[420px]:hidden">every call </span>audited
               </span>
             </p>
           </div>

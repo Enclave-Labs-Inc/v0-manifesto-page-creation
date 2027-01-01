@@ -49,29 +49,29 @@ export default function Architecture() {
     <figure className="mt-10">
       <div className="grid items-stretch rounded-[16px] border border-[#E5E5E5] bg-white p-5 sm:p-8 lg:grid-cols-[minmax(0,180px)_auto_minmax(0,1fr)_auto_minmax(0,160px)]">
         <Lane>
-          <Box label="Your sources" sub="Drive · Slack · GitHub" />
+          <Box label="Your applications" sub="Chat · APIs · tools" />
         </Lane>
-        <Arrow label="Read" />
+        <Arrow label="Call" />
 
         {/* The perimeter: the only red on the figure. */}
         <div className="relative rounded-[14px] border border-dashed border-signal p-4 pt-9 sm:p-5 sm:pt-10">
           <p className="absolute left-4 top-3 font-brand-mono text-[11px] uppercase tracking-[0.14em] text-[#525252] sm:left-5">
-            Your cloud account <span className="text-[#A1A1A1]">· AWS today</span>
+            Your VPC or data center <span className="text-[#A1A1A1]">· customer GPUs</span>
           </p>
-          <Box label="Enclave" sub="One process, in your account" />
+          <Box label="Enclave gateway" sub="OpenAI-compatible · Phase 1" />
           <div aria-hidden className="mx-auto h-5 w-px bg-[#0A0A0A]" />
           <ul className="grid gap-2 sm:grid-cols-2">
             <li>
-              <Box label="Object storage" sub="Index shards" />
+              <Box label="GPU inference" sub="Qwen3 · gpt-oss · DeepSeek" />
             </li>
             <li>
               <Box label="KMS" sub="Your keys" />
             </li>
             <li>
-              <Box label="Postgres" sub="Access rules · audit log" />
+              <Box label="Postgres" sub="Audit log · state" />
             </li>
             <li>
-              <Box label="Your approved model" sub="In your own account" />
+              <Box label="Retrieval and Ontos" sub="Tools, not the product" />
             </li>
           </ul>
         </div>
@@ -82,9 +82,9 @@ export default function Architecture() {
         </Lane>
       </div>
       <figcaption className="mt-4 max-w-[70ch] text-[14px] leading-[1.6] text-[#737373]">
-        Enclave reads from your sources and runs inside your cloud account, next to your object storage, KMS keys,
-        Postgres database and the model you approved. Enclave Labs sits outside the perimeter, with no access and kept
-        out of your key policy.
+        Applications call the Enclave gateway inside the customer VPC or data center. Inference runs on GPUs the
+        customer owns. Retrieval and Ontos are tools. Enclave Labs sits outside the perimeter, with no access and kept
+        out of the key policy.
       </figcaption>
     </figure>
   )

@@ -6,7 +6,7 @@ import WaitlistContent from '@/components/waitlist/waitlist-content'
 
 const TITLE = 'Join the waitlist'
 const DESCRIPTION =
-  'Request access to Enclave, frontier AI for the air-gapped economy. We’re onboarding a small group of design partners first and will reach out when a slot opens.'
+  'Request access to Enclave, a sovereign inference platform. We are onboarding a small group of design partners first and will reach out when a slot opens.'
 
 // No route image here, and a page-level openGraph drops the inherited one, so point at the root card.
 export const metadata: Metadata = {
