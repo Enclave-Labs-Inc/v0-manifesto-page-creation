@@ -224,18 +224,18 @@ function CitationsDemo() {
 
 function PerimeterDiagram() {
   const nodes = [
-    { x: 95, y: 80, label: 'Object storage', sub: 'Index shards' },
-    { x: 255, y: 80, label: 'Enclave app', sub: 'One process' },
+    { x: 95, y: 80, label: 'GPU inference', sub: 'Your GPUs' },
+    { x: 255, y: 80, label: 'Gateway', sub: 'OpenAI-compat' },
     { x: 95, y: 180, label: 'KMS', sub: 'Your keys' },
-    { x: 255, y: 180, label: 'Postgres', sub: 'ACLs, audit log' },
+    { x: 255, y: 180, label: 'Postgres', sub: 'Audit, state' },
   ]
   const paths = ['M155 82 H195', 'M195 182 H155', 'M255 106 V158', 'M95 158 V106']
 
   return (
-    <svg viewBox="0 0 470 250" className="w-full max-w-[520px]" role="img" aria-label="Everything runs inside your cloud account; Enclave Labs has no path in">
+    <svg viewBox="0 0 470 250" className="w-full max-w-[520px]" role="img" aria-label="Everything runs inside your VPC or data center; Enclave Labs has no path in">
       {/* The perimeter is the boundary the whole card is about, so it carries the accent. */}
       <rect x="10" y="14" width="330" height="222" rx="14" fill="white" className="stroke-signal" strokeWidth="1.25" strokeDasharray="5 5" />
-      <text x="26" y="36" className="fill-[#666666] font-brand-mono text-[11px] uppercase tracking-[0.14em]">Your AWS account</text>
+      <text x="26" y="36" className="fill-[#666666] font-brand-mono text-[11px] uppercase tracking-[0.14em]">Your VPC or data center</text>
 
       {paths.map((d, i) => (
         <g key={d}>
@@ -323,10 +323,10 @@ function AuditDemo() {
 /* ---------------------------------------------------------------- */
 
 const MODELS = [
-  { name: 'Amazon Bedrock', note: 'In your account' },
-  { name: 'Azure OpenAI', note: 'In your tenant' },
-  { name: 'Vertex AI', note: 'In your project' },
-  { name: 'Local models', note: 'On your GPUs · next' },
+  { name: 'Qwen3', note: 'Open weight · your GPUs' },
+  { name: 'gpt-oss', note: 'Open weight · your GPUs' },
+  { name: 'DeepSeek', note: 'Open weight · your GPUs' },
+  { name: 'Gateway', note: 'OpenAI-compatible · Phase 1' },
 ]
 
 function ModelsDemo() {
@@ -351,33 +351,21 @@ function ModelsDemo() {
 /* 6. Reads the scans too                                            */
 /* ---------------------------------------------------------------- */
 
-function ScribeDemo() {
-  const fields = [
-    ['Handwriting', 'EU refunds → 30 days'],
-    ['Signature', 'Risk Committee'],
-    ['Table', '4 line items · €48,200'],
+function AppsDemo() {
+  const rows = [
+    ['Chat UI', 'Calls the gateway'],
+    ['Document Q&A', 'Retrieval as a tool'],
+    ['Internal API', 'Same audit record'],
   ]
   return (
-    <div className="flex w-full max-w-[420px] items-center gap-5">
-      <div className="relative h-[180px] w-[136px] shrink-0 -rotate-2 overflow-hidden rounded-[4px] border border-[#E5E5E5] bg-[#F4F4F4] p-4 shadow-[0_14px_30px_-14px_oklch(0.2_0_0/0.35)]">
-        {[70, 92, 60, 84, 48, 76, 66].map((w, i) => (
-          <div key={i} className="mb-3 h-[5px] rounded-full bg-[#A1A1A1]/50" style={{ width: `${w}%` }} />
-        ))}
-        <div
-          aria-hidden
-          className="home-scan absolute inset-x-0 top-3 h-[2px] bg-[#0A0A0A] shadow-[0_0_14px_2px_rgba(10,10,10,0.25)]"
-          style={{ ['--scan-distance' as string]: '150px' }}
-        />
-      </div>
-      <ul className="min-w-0 flex-1 space-y-2">
-        {fields.map(([k, v]) => (
-          <li key={k} className="rounded-[8px] border border-[#EFEFEF] bg-white px-3 py-2">
-            <p className="font-brand-mono text-[11px] uppercase tracking-[0.12em] text-[#0A0A0A]">{k}</p>
-            <p className="truncate text-[12.5px] text-[#171717]">{v}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className="w-full max-w-[420px] space-y-2">
+      {rows.map(([k, v]) => (
+        <li key={k} className="rounded-[8px] border border-[#EFEFEF] bg-white px-3 py-3">
+          <p className="font-brand-mono text-[11px] uppercase tracking-[0.12em] text-[#0A0A0A]">{k}</p>
+          <p className="truncate text-[12.5px] text-[#171717]">{v}</p>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -387,56 +375,56 @@ export default function SecurityBento() {
       <div className="mx-auto max-w-[1240px] px-5 sm:px-10">
         <SectionHeading
           eyebrow="Built for the security review"
-          title="Designed for teams whose security team reads the code."
+          title="Designed for teams whose security team reads the architecture."
           muted="Because yours will."
-          body="Enclave fits inside the controls you already have. Nothing new to trust, nothing copied into someone else’s cloud."
+          body="Models, prompts and audit records stay inside the customer boundary. Enclave Labs has no path in."
         />
 
         <div className="mt-14 grid gap-4 md:grid-cols-6">
           <Card
             className="md:col-span-3"
-            title="Permissions travel with the data"
-            body="Access rules sync from every source and filter results before search runs, not after. Nobody sees anything they couldn’t already open."
+            title="Permissions and ACL, planned"
+            body="Phase 2 adds identity, model and tool authorization, and document ACLs on retrieval. Until then, this is the intended control, not a shipped feature."
           >
             <PermissionsDemo />
           </Card>
           <Card
             className="md:col-span-3"
             delay={60}
-            title="Every answer shows its receipts"
-            body="Each claim links to the line it came from. When the evidence is thin, Enclave says so instead of guessing."
+            title="Retrieval is one tool"
+            body="When an application needs private documents, it can call retrieval and cite the passages it used. Retrieval is a tool in the stack. It is not the product."
           >
             <CitationsDemo />
           </Card>
           <Card
             className="md:col-span-4"
-            title="The index lives in your bucket"
-            body="A Rust shard store keeps the index in your own object storage, with memory only as a cache. Your keys, your database, your logs. Enclave staff are kept out of your key policy."
+            title="Inference stays on your GPUs"
+            body="Open-weight models run on GPUs you own, inside your VPC or an air-gapped data center. Your keys, your database, your logs. Enclave Labs has no path in."
           >
             <PerimeterDiagram />
           </Card>
           <Card
             className="md:col-span-2"
             delay={60}
-            title="Every query is on the record"
-            body="A tamper-evident audit record for every question, human or agent."
+            title="Every call is on the record"
+            body="Phase 1 writes a tamper-evident audit record for every gateway call. If the audit write fails, the gateway withholds the response."
           >
             <AuditDemo />
           </Card>
           <Card
             className="md:col-span-2"
-            title="Use the model you already trust"
-            body="Point Enclave at the model your company has approved. Switch when the next one ships."
+            title="Frontier open-weight models"
+            body="Qwen3, gpt-oss and DeepSeek are the target model families. They run on customer GPUs behind the gateway. Phase 1 is in build."
           >
             <ModelsDemo />
           </Card>
           <Card
             className="md:col-span-4"
             delay={60}
-            title="Reads the scans, too"
-            body="Enclave Scribe is our self-hosted document model for scans, stamps, handwriting and multilingual text, so paper records stop being a blind spot. Currently in training."
+            title="Applications run on top"
+            body="Chat, document Q&A and internal APIs call the gateway. Ontos is the open-source knowledge-graph tool in that stack, released under Apache-2.0."
           >
-            <ScribeDemo />
+            <AppsDemo />
           </Card>
         </div>
       </div>

@@ -7,27 +7,31 @@ export type FaqItem = { q: string; a: string }
 export const HOME_FAQ: FaqItem[] = [
   {
     q: 'What is Enclave?',
-    a: 'Enclave, by Enclave Labs, is frontier AI for the air-gapped economy: it answers questions over your documents, threads and records on infrastructure you own. Every answer is cited back to the exact passage, permissions from your source systems are enforced before search, and every query is written to an audit record.',
+    a: 'Enclave, by Enclave Labs, is a sovereign inference platform. Frontier open-weight models run on GPUs the customer owns, inside a VPC or an air-gapped data center. A governed OpenAI-compatible gateway sits in front. Applications run on top. Retrieval is one tool, not the product.',
   },
   {
-    q: 'Can Enclave run fully air-gapped?',
-    a: 'That is where it is going. Today Enclave deploys into your own AWS account, with no Enclave service inside the perimeter. Running on hardware you own comes next, and we are building toward a fully disconnected install: local models, local document parsing, an offline install bundle and nothing that phones home.',
+    q: 'Where do the models run?',
+    a: 'On the customer\'s own GPUs, inside their VPC or an air-gapped data center. Enclave does not operate those GPUs. Phase 1, the inference gateway, is in build. Partner sandbox validation comes later.',
   },
   {
     q: 'Does our data leave our network?',
-    a: 'No. Enclave runs inside your environment. The index lives in your own object storage, with your keys, your database and your logs, and nothing is copied into someone else’s cloud. Enclave staff are kept out of your key policy.',
+    a: 'The architecture keeps prompts, model weights and audit records inside the customer boundary. Enclave Labs has no path into that environment. Phase 1 is still in build, so this is the design target for design-partner work.',
   },
   {
-    q: 'How are permissions enforced?',
-    a: 'Access rules sync from every connected source and filter results before search runs, not after. People only get answers from documents they could already open, and when a source is skipped because someone can’t access it, the answer says so.',
+    q: 'What does the gateway record?',
+    a: 'Phase 1 writes a tamper-evident audit record for every call. The record is a SHA-256 hash chain. If the audit write fails, the gateway withholds the response rather than returning an unaudited answer.',
   },
   {
     q: 'Which models does Enclave use?',
-    a: 'The one your company already trusts. Point Enclave at the model you have approved in Amazon Bedrock, Azure OpenAI or Vertex AI, running in your own account, and switch when the next one ships. Local models on your own GPUs are next.',
+    a: 'Frontier open-weight families: Qwen3, gpt-oss and DeepSeek. They are meant to run on the customer\'s GPUs behind the gateway. Phase 1 is in build.',
+  },
+  {
+    q: 'What is available today?',
+    a: 'Phase 1, the inference gateway, is in build. Phase 2 covers permissions and ACL. Phase 3 covers the production and multimodal stack. Nothing beyond Phase 1 is available.',
   },
   {
     q: 'What is Ontos?',
-    a: 'Ontos is Enclave Labs’ open-source knowledge graph, released under Apache-2.0. It turns documents into typed entities and relationships, keeps the source and history behind every fact, and can be queried over REST or MCP. A hosted version is in private alpha.',
+    a: 'Ontos is Enclave Labs\' open-source knowledge graph, released under Apache-2.0. Install with pip install enclave-ontos. Source is at github.com/Enclave-Labs-Inc/Ontos. It is a tool and knowledge-graph layer in the stack, not the product.',
   },
 ]
 

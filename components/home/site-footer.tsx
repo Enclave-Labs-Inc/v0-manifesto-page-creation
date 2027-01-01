@@ -16,7 +16,7 @@ const COLUMNS = [
     links: [
       { label: 'Enclave', href: '/#product' },
       { label: 'Security', href: '/security' },
-      { label: 'Deployment', href: '/#deployment' },
+      { label: 'Roadmap', href: '/#roadmap' },
       { label: 'Watch the demo', href: '/demo' },
     ],
   },
@@ -210,7 +210,7 @@ export default function SiteFooter() {
       <div className="relative border-t border-[#E5E5E5] bg-white">
         <div className="mx-auto flex max-w-[1240px] flex-col gap-4 px-5 py-6 font-brand-mono text-[11px] uppercase tracking-[0.14em] text-[#737373] sm:flex-row sm:items-center sm:justify-between sm:px-10">
           <p>© 2026 Enclave Labs, Inc.</p>
-          <p className="hidden md:block">Runs where your data lives</p>
+          <p className="hidden md:block">Models run on GPUs you own</p>
           <button
             type="button"
             onClick={() =>

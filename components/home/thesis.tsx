@@ -4,7 +4,7 @@ import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react'
 
 const THESIS =
-  'The most valuable data in the world will never be uploaded to an AI API. It sits behind walls at defense contractors, banks and hospitals. So the companies with the most to gain from AI are the ones locked out of it. Enclave brings the AI to the data, not the data to the AI.'
+  'Government, energy, defense and banks cannot send their prompts to an outside model API. They need frontier models on GPUs they control, inside a VPC or an air-gapped data center, with a record of every call. Enclave is that inference platform. Applications run on top. Retrieval is one tool those applications can call.'
 
 function Word({
   children,

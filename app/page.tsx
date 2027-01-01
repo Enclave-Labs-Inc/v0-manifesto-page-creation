@@ -13,9 +13,9 @@ import { PageGuides, Seam } from '@/components/home/frame'
 import JsonLd from '@/components/seo/json-ld'
 import { SITE, ORG_ID } from '@/lib/site'
 
-const TITLE = 'Enclave · Frontier AI for the air-gapped economy'
+const TITLE = 'Enclave · Sovereign inference on GPUs you own'
 const DESCRIPTION =
-  'Enclave brings frontier-grade AI to defense, finance and healthcare on infrastructure you own, even air-gapped. Every answer cited, every permission enforced.'
+  'Enclave runs frontier open-weight models on GPUs you own, inside your VPC or an air-gapped data center, behind a governed OpenAI-compatible gateway.'
 
 export const metadata: Metadata = {
   // Brand-first on the home page, so it opts out of the '%s · Enclave' template.
@@ -31,7 +31,7 @@ const softwareApplication = {
   '@id': `${SITE.url}/#software`,
   name: 'Enclave',
   applicationCategory: 'BusinessApplication',
-  operatingSystem: 'Linux; on-premises; air-gapped',
+  operatingSystem: 'Linux; customer VPC; air-gapped',
   description: DESCRIPTION,
   url: SITE.url,
   publisher: { '@id': ORG_ID },

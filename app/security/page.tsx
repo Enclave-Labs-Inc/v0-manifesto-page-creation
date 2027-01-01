@@ -8,7 +8,7 @@ import { SITE, ORG_ID, WEBSITE_ID } from '@/lib/site'
 
 const TITLE = 'Security'
 const DESCRIPTION =
-  'What leaves your network with Enclave, how it runs inside your own cloud account, its permission, key and audit controls, and how to report a vulnerability.'
+  'What stays inside the customer boundary with Enclave, how inference runs on GPUs the customer owns, the gateway and audit controls, and how to report a vulnerability.'
 
 export const metadata: Metadata = {
   title: TITLE,

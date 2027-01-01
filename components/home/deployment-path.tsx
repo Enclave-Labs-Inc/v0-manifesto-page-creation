@@ -6,22 +6,22 @@ import { useInView } from './use-in-view'
 // Status labels are deliberately literal. A security buyer will check them.
 const STEPS = [
   {
-    status: 'Now',
-    title: 'Your cloud account',
-    body: 'Deploys into your AWS account. Your object storage, KMS keys, database and audit logs. No Enclave service inside the perimeter.',
-    detail: 'AWS · GCP and Azure next',
+    status: 'In build',
+    title: 'Phase 1: Inference gateway',
+    body: 'An OpenAI-compatible gateway in front of models on customer GPUs. Each call writes a tamper-evident audit record. Validation on partner sandboxes comes later.',
+    detail: 'Phase 1 · in build',
   },
   {
-    status: 'Next',
-    title: 'Your data center',
-    body: 'The same single deployable on hardware you own, with on-prem sources like SharePoint Server, file shares and Confluence Data Center.',
-    detail: 'With design partners',
+    status: 'Planned',
+    title: 'Phase 2: Permissions and ACL',
+    body: 'Identity, model and tool authorization, and document ACLs on retrieval. Nothing in this phase is available yet.',
+    detail: 'Phase 2 · planned',
   },
   {
-    status: 'Building toward',
-    title: 'No internet at all',
-    body: 'Fully disconnected: local models, local document parsing, an offline install bundle, and nothing that phones home.',
-    detail: 'Air-gapped networks',
+    status: 'Planned',
+    title: 'Phase 3: Production and multimodal',
+    body: 'Production packaging, air-gapped install, and multimodal document reading on customer GPUs. Nothing in this phase is available yet.',
+    detail: 'Phase 3 · planned',
   },
 ]
 
@@ -29,19 +29,18 @@ export default function DeploymentPath() {
   const [ref, inView] = useInView<HTMLDivElement>()
 
   return (
-    <section id="deployment" className="relative overflow-hidden bg-white py-28 text-[#0A0A0A] sm:py-36">
+    <section id="roadmap" className="relative overflow-hidden bg-white py-28 text-[#0A0A0A] sm:py-36">
       <div aria-hidden className="home-grid-light pointer-events-none absolute inset-0" />
       <div className="relative z-[2] mx-auto max-w-[1240px] px-5 sm:px-10">
         <SectionHeading
-          
-          eyebrow="Where it runs"
-          title="Closer to the data, one step at a time."
-          muted="All the way to air-gapped."
-          body="Every step keeps the same promise: the AI moves to where your data lives, and nothing moves out."
+          eyebrow="Roadmap"
+          title="Three phases. Honest status."
+          muted="Only Phase 1 is in build."
+          body="Phase 1 is the inference gateway. Phase 2 and Phase 3 are planned. Nothing beyond Phase 1 is described as available."
         />
 
         <div ref={ref} className="relative mt-16">
-          {/* Track: filled through what ships today, then a dashed road ahead. */}
+          {/* Track: filled through what is in build, then a dashed road ahead. */}
           <div aria-hidden className="absolute left-0 right-0 top-[7px] hidden h-px bg-[#E5E5E5] md:block" />
           <div
             aria-hidden
@@ -52,7 +51,7 @@ export default function DeploymentPath() {
           <ol className="grid gap-10 md:grid-cols-3 md:gap-8">
             {STEPS.map((step, i) => (
               <li key={step.title} className="relative">
-                {/* The column that ships today carries a 1px red rule, echoing its live node. */}
+                {/* The column that is in build carries a 1px red rule, echoing its live node. */}
                 {i === 0 && <span aria-hidden className="absolute inset-x-0 -top-5 h-px bg-signal" />}
                 <Reveal delay={i * 80}>
                   <span
@@ -61,7 +60,7 @@ export default function DeploymentPath() {
                       i === 0 ? 'border-signal' : 'border-[#D4D4D4]'
                     }`}
                   >
-                    {/* The step that ships today is the live one: the only red mark in this section. */}
+                    {/* The step that is in build is the live one: the only red mark in this section. */}
                     {i === 0 && <span className="signal-dot" />}
                   </span>
                   <p

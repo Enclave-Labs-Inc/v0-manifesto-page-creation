@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og'
 
-export const alt = 'Enclave security: your data stays in your account.'
+export const alt = 'Enclave security: models run on GPUs you own.'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -25,8 +25,8 @@ export default function Image() {
           SECURITY · FOR THE SECURITY REVIEW
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', fontSize: 68, lineHeight: 1.08, letterSpacing: -2 }}>
-          <span>Your data stays in your account.</span>
-          <span style={{ color: '#8A9494' }}>Your keys, your database, your logs.</span>
+          <span>Models run on GPUs you own.</span>
+          <span style={{ color: '#8A9494' }}>Your VPC, your keys, your audit log.</span>
         </div>
         <div style={{ display: 'flex', fontSize: 24, color: '#A3A3A3' }}>Enclave Labs · getenclave.ai</div>
       </div>

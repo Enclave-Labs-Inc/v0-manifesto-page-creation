@@ -6,13 +6,13 @@ import Reveal from '@/components/home/reveal'
 import { Seam } from '@/components/home/frame'
 import { SITE } from '@/lib/site'
 import Architecture from './architecture'
-import { BOOK_DEMO, COMPLIANCE, CONTROLS, DATA_FLOW, DEPLOYMENT, type Verdict } from './security-data'
+import { BOOK_DEMO, CONTROLS, DATA_FLOW, DEPLOYMENT, type Verdict } from './security-data'
 
 const SECTIONS = [
   { id: 'data', label: 'What leaves your network' },
   { id: 'architecture', label: 'Architecture' },
   { id: 'controls', label: 'Controls' },
-  { id: 'compliance', label: 'Compliance' },
+  { id: 'compliance', label: 'Certifications' },
   { id: 'vulnerabilities', label: 'Report a vulnerability' },
 ]
 
@@ -78,8 +78,8 @@ export default function SecurityContent() {
         <div className={`${WRAP} pb-14 pt-[112px] sm:pb-16 sm:pt-[128px]`}>
           <PageHeader
             eyebrow="Security"
-            title="Your data stays in your account."
-            body="A reference for security reviewers: what leaves your network, where Enclave runs, the controls it relies on, and how to report a vulnerability."
+            title="Models run on GPUs you own."
+            body="A reference for security reviewers: what stays inside the customer boundary, where inference runs, the controls the platform relies on, and how to report a vulnerability."
           >
             <nav aria-label="On this page">
               <ol className="flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-[#525252]">
@@ -105,7 +105,7 @@ export default function SecurityContent() {
         id="data"
         eyebrow="01 · Data"
         title="What leaves your network"
-        intro="Enclave runs inside your environment. This is each kind of data it touches, and whether it leaves."
+        intro="Enclave is designed to run inside the customer VPC or air-gapped data center. This is each kind of data it touches, and whether it leaves."
       >
         <div className="mt-8 rounded-[16px] border border-[#E5E5E5] bg-white px-5 sm:px-7">
           <table className="w-full border-collapse text-[14.5px]">
@@ -145,7 +145,7 @@ export default function SecurityContent() {
         id="architecture"
         eyebrow="02 · Architecture"
         title="Everything runs inside your perimeter"
-        intro="One deployable in your cloud account, next to the storage, keys, database and model you already run. Enclave Labs has no path in."
+        intro="The gateway, GPU inference, keys, database and tools sit inside the customer boundary. Enclave Labs has no path in."
       >
         <Architecture />
       </Section>
@@ -169,7 +169,7 @@ export default function SecurityContent() {
           ))}
 
           <div className="grid gap-2 border-b border-[#E5E5E5] py-6 md:grid-cols-[240px_minmax(0,1fr)] md:gap-10">
-            <dt className="text-[15px] font-medium tracking-[-0.01em] text-[#0A0A0A]">Deployment options</dt>
+            <dt className="text-[15px] font-medium tracking-[-0.01em] text-[#0A0A0A]">Roadmap</dt>
             <dd>
               <ol className="divide-y divide-[#EFEFEF] rounded-[12px] border border-[#E5E5E5] bg-white">
                 {DEPLOYMENT.map((d) => (
@@ -183,8 +183,8 @@ export default function SecurityContent() {
                 ))}
               </ol>
               <p className="mt-3 text-[14px] leading-[1.6] text-[#737373]">
-                Today Enclave deploys into your own AWS account. Air-gapped is what Enclave is building toward, not
-                something it ships today.
+                Phase 1, the inference gateway, is in build. Phase 2 and Phase 3 are planned. Nothing beyond Phase 1
+                is available.
               </p>
             </dd>
           </div>
@@ -192,7 +192,8 @@ export default function SecurityContent() {
           <div className="grid gap-2 border-b border-[#E5E5E5] py-6 md:grid-cols-[240px_minmax(0,1fr)] md:gap-10">
             <dt className="text-[15px] font-medium tracking-[-0.01em] text-[#0A0A0A]">Published evidence</dt>
             <dd className="text-[15px] leading-[1.6] text-[#525252]">
-              Benchmarks are published in the open, including the bugs found and the claims retired. See{' '}
+              A historical retrieval-engine report remains on the releases page. Retrieval is one tool in the
+              current platform. See{' '}
               <Link href="/releases" className={LINK}>
                 Releases
               </Link>
@@ -206,40 +207,17 @@ export default function SecurityContent() {
 
       <Section
         id="compliance"
-        eyebrow="04 · Compliance"
-        title="Compliance"
-        intro="For the current status of any framework below, contact us and we’ll answer directly."
+        eyebrow="04 · Certifications"
+        title="Certifications"
+        intro="This page describes architecture and controls. It does not list certifications."
       >
-        {/* TODO(founder): replace with real status */}
-        <div className="mt-8 max-w-[640px] rounded-[16px] border border-[#E5E5E5] bg-white px-5 sm:px-7">
-          <table className="w-full border-collapse text-[14.5px]">
-            <caption className="sr-only">Compliance frameworks and status</caption>
-            <thead>
-              <tr className="border-b border-[#E5E5E5]">
-                <th scope="col" className={TH}>
-                  Framework
-                </th>
-                <th scope="col" className={`${TH} pr-0 text-right`}>
-                  Status
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {COMPLIANCE.map((name) => (
-                <tr key={name} className="border-b border-[#EFEFEF] last:border-b-0">
-                  <th scope="row" className="py-3.5 pr-6 text-left font-medium text-[#0A0A0A]">
-                    {name}
-                  </th>
-                  <td className="py-3.5 text-right">
-                    <a href={`mailto:${SITE.email}?subject=${encodeURIComponent(`${name} status`)}`} className={`${LINK} text-[#525252]`}>
-                      Contact us
-                    </a>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <p className="mt-8 max-w-[64ch] text-[15px] leading-[1.6] text-[#525252]">
+          Questions about a specific review can go to{' '}
+          <a href={`mailto:${SITE.email}`} className={LINK}>
+            {SITE.email}
+          </a>
+          .
+        </p>
       </Section>
 
       <Seam />
@@ -281,8 +259,8 @@ export default function SecurityContent() {
                   Bring your security questions.
                 </h2>
                 <p className="mt-3 max-w-[56ch] text-[16px] leading-[1.6] text-[#525252]">
-                  A 30-minute call to walk through Enclave against your sources, your permissions and your deployment
-                  constraints.
+                  A 30-minute call to walk through the gateway, customer GPU deployment and audit record against
+                  your constraints.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-x-6 gap-y-3">

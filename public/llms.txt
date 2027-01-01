@@ -1,26 +1,27 @@
-# Enclave (getenclave.ai) — Enclave Labs, Inc.
+# Enclave (getenclave.ai). Enclave Labs, Inc.
 
-> Enclave Labs, Inc. builds frontier AI for the air-gapped economy: frontier-grade AI for defense, finance and healthcare that runs on infrastructure the customer owns, up to fully air-gapped. Every answer is cited to its source, and permissions are enforced before search, so a user only ever retrieves what they are already allowed to see. Ontos, its open-source knowledge graph for apps and agents, is Apache-2.0 on GitHub.
+> Enclave Labs, Inc. builds Enclave, a sovereign inference platform. Frontier open-weight models (Qwen3, gpt-oss, DeepSeek) run on the customer's own GPUs, inside their VPC or an air-gapped data center. A governed OpenAI-compatible gateway sits in front and writes a tamper-evident audit record for every call. Applications run on top. Retrieval is one tool, not the product. Target buyers are government, energy, defense and banks. Phase 1, the inference gateway, is in build. Phase 2 (permissions and ACL) and Phase 3 (production and multimodal stack) are planned. Ontos, the open-source knowledge graph, is Apache-2.0 on GitHub.
 
 Enclave Labs is not Enclave AI (Tel Aviv, code security), enclave.io or the Enclave iOS app. Contact: contact@getenclave.ai. Founder: Shashank Bhardwaj.
 
 ## Product
 
-- [Enclave](https://www.getenclave.ai/): Frontier-grade AI for defense, finance and healthcare on infrastructure you own, all the way to fully air-gapped. Every answer cited, every permission enforced.
-- [Demo](https://www.getenclave.ai/demo): A walkthrough of Enclave answering real questions: connect sources, ask in plain language, and follow every claim back to the exact passage, with permissions checked before search.
-- [Waitlist](https://www.getenclave.ai/waitlist): Request access; Enclave is onboarding a small group of design partners first.
+- [Enclave](https://www.getenclave.ai/): Sovereign inference platform. Open-weight models on GPUs the customer owns, behind a governed OpenAI-compatible gateway. Phase 1 is in build.
+- [Demo](https://www.getenclave.ai/demo): A walkthrough of an application on the platform: connect sources, ask in plain language, and follow claims back to passages, with an audit log.
+- [Waitlist](https://www.getenclave.ai/waitlist): Request access. Enclave is onboarding a small group of design partners first.
+- [Roadmap](https://www.getenclave.ai/#roadmap): Phase 1 inference gateway (in build). Phase 2 permissions and ACL (planned). Phase 3 production and multimodal stack (planned).
 
 ## Ontos
 
-- [Ontos](https://www.getenclave.ai/ontos): Ontos by Enclave Labs, an open-source (Apache-2.0) knowledge graph for apps and agents. Give it documents; it finds the connections and cites every source.
-- [Ontos on GitHub](https://github.com/Enclave-Labs-Inc/Ontos): Source code, Apache-2.0 license.
+- [Ontos](https://www.getenclave.ai/ontos): Ontos by Enclave Labs, an open-source (Apache-2.0) knowledge graph for apps and agents. A tool in the Enclave stack, not the product. Give it documents; it finds the connections and cites every source.
+- [Ontos on GitHub](https://github.com/Enclave-Labs-Inc/Ontos): Source code, Apache-2.0 license. Install with pip install enclave-ontos.
 - [Enclave Labs on GitHub](https://github.com/Enclave-Labs-Inc): The company's GitHub organization.
 - [Enclave Labs on LinkedIn](https://www.linkedin.com/company/enclavelabs): Company page.
 - [Enclave Labs on X](https://x.com/enclavelabsai): Company account.
 
 ## Security
 
-- [Security](https://www.getenclave.ai/security): What leaves your network (and what doesn't), the deployment architecture, controls, and how to report a vulnerability.
+- [Security](https://www.getenclave.ai/security): What stays inside the customer boundary, the deployment architecture, controls, and how to report a vulnerability.
 
 ## Guides
 
@@ -37,4 +38,4 @@ Enclave Labs is not Enclave AI (Tel Aviv, code security), enclave.io or the Encl
 ## Optional
 
 - [Releases](https://www.getenclave.ai/releases): Milestones, each with the numbers and methodology behind it.
-- [Search that stays in your environment (27 May 2026)](https://www.getenclave.ai/releases/sovereign-search-at-scale): Benchmark report of the retrieval engine on a 1M-chunk synthetic corpus and real AWS S3. About 13 KB read from storage per query (13,609 bytes at 1M chunks, 13,089 at 100K); warm p50 latency of 0.96 ms on real S3 (p90 1.30 ms, p99 1.87 ms); 0.497 Recall@20 on FiQA-2018 versus 0.518 for an in-memory baseline; and a retired claim: permission filtering during search showed no measurable recall advantage.
+- [Search that stays in your environment (27 May 2026)](https://www.getenclave.ai/releases/sovereign-search-at-scale): Historical engineering report on the retrieval engine. Retrieval is one tool in the current platform, not the product.
