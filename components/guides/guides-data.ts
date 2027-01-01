@@ -153,6 +153,42 @@ const ONTOS_LEXICAL: Source = {
   href: 'https://github.com/Enclave-Labs-Inc/Ontos/blob/main/docs/lexical-search.md',
 }
 
+const BSI_A5_PORTAL: Source = {
+  label: 'AI Audit and Assurance Assessment Architecture (A5), Version 1.0 (December 2026)',
+  publisher: 'German Federal Office for Information Security (BSI)',
+  href: 'https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Kuenstliche-Intelligenz/A5/A5_node.html',
+}
+
+const I10X_BSI_A5: Source = {
+  label: 'BSI A5 v1.0 AI Audit Framework: 55 OSCAL Controls and C5 Link (23 December 2026)',
+  publisher: 'i10X',
+  href: 'https://i10x.ai/news/bsi-a5-ai-audit-framework-55-oscal-controls-isae-3000-c5',
+}
+
+const LANGSMITH_BYOC_2026: Source = {
+  label: 'LangSmith BYOC is now available on Azure and Google Cloud (19 December 2026)',
+  publisher: 'StartupHub.ai',
+  href: 'https://www.startuphub.ai/ai-news/artificial-intelligence/2026/langsmith-byoc-is-now-available-on-azure-and-google-cloud',
+}
+
+const PINECONE_BYOC_2026: Source = {
+  label: 'Pinecone BYOC: Trusted AI Knowledge in the Customer Cloud (23 September 2026)',
+  publisher: 'Pinecone',
+  href: 'https://www.pinecone.io/blog/byoc-generally-available/',
+}
+
+const AWS_KMS_EXTERNAL: Source = {
+  label: 'Allowing users in other accounts to use a KMS key',
+  publisher: 'AWS Documentation',
+  href: 'https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-modifying-external-accounts.html',
+}
+
+const AWS_KMS_ACCESS: Source = {
+  label: 'KMS key access and permissions',
+  publisher: 'AWS Documentation',
+  href: 'https://docs.aws.amazon.com/kms/latest/developerguide/control-access.html',
+}
+
 export const guides: Guide[] = [
   /* ---------------------------------------------------------------- */
   {
@@ -983,6 +1019,161 @@ export const guides: Guide[] = [
       ONTOS_REPO,
       ONTOS_OPENFGA,
       ONTOS_LEXICAL,
+    ],
+  },
+
+  /* ---------------------------------------------------------------- */
+  {
+    slug: 'byoc-ai-architecture-security',
+    title: 'BYOC AI architecture: what stays in your VPC and what does not',
+    seoTitle: 'BYOC AI Architecture: VPC Boundary, KMS, and Control Planes',
+    description:
+      'How BYOC AI splits control and data planes, why KMS key policies and inbound paths decide sovereignty, and how BSI A5 v1.0 audits cloud AI systems.',
+    summary:
+      'Most BYOC AI products keep your data plane in your VPC while running a vendor control plane outside it. How to audit that boundary, KMS key policies, and BSI A5 controls.',
+    date: '31 Dec 2026',
+    isoDate: '2026-12-31',
+    shortAnswer:
+      'Bring Your Own Cloud keeps raw documents and indexes inside your cloud account, but it does not guarantee isolation on its own. Security teams have to inspect four boundaries: where the control plane runs, whether the vendor has an inbound path into the account, whether vendor principals are kept out of the AWS KMS key policy, and where query audit records are stored.',
+    sections: [
+      {
+        id: 'what-byoc-splits',
+        heading: 'What does a BYOC AI deployment actually split?',
+        answer:
+          'A BYOC deployment separates the data plane in your VPC from a management control plane that most vendors still host in their own cloud.',
+        blocks: [
+          {
+            type: 'p',
+            text: 'In late 2026, enterprise AI vendors across the stack shipped Bring Your Own Cloud options. On 23 September 2026, [Pinecone BYOC](https://www.pinecone.io/blog/byoc-generally-available/) became generally available across AWS, Google Cloud, and Azure so the data plane runs in the customer account and region while Pinecone uses a pull-based mechanism from its control plane rather than a persistent inbound access path. On 19 December 2026, [LangSmith BYOC](https://www.startuphub.ai/ai-news/artificial-intelligence/2026/langsmith-byoc-is-now-available-on-azure-and-google-cloud) reached general availability on AWS and beta on Azure and Google Cloud, keeping traces, prompts, and datasets in the customer data plane while LangChain runs the control plane for authentication, workspace configuration, billing metadata, hashed API keys, and static UI assets.',
+          },
+          {
+            type: 'p',
+            text: 'That split clears the first objection security teams raise against multi-tenant SaaS AI. Raw files, indexes, and query logs no longer sit in a shared vendor bucket. The control plane still determines how much operational reach the vendor keeps inside your account.',
+          },
+          {
+            type: 'list',
+            items: [
+              'Data plane: source documents, retrieval indexes, knowledge graphs, and model endpoints running inside your cloud account.',
+              'Control plane: authentication, configuration, upgrades, telemetry, and administrative access.',
+              'Identity and key boundary: the IAM roles, network paths, and KMS key policies that decide who can reach or decrypt stored data.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'why-bsi-a5-matters',
+        heading: 'Why do new cloud AI audit standards put BYOC boundaries in scope?',
+        answer:
+          'Auditors now check the customer cloud controls around an AI system, alongside the vendor documentation.',
+        blocks: [
+          {
+            type: 'p',
+            text: 'On 23 December 2026, Germany published version 1.0 of the [BSI AI Audit and Assurance Assessment Architecture (A5)](https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Kuenstliche-Intelligenz/A5/A5_node.html), based on the ISAE 3000 assurance standard and modelled on the BSI C5 cloud audit methodology. According to [i10X analysis of the published OSCAL 1.2.3 catalogs](https://i10x.ai/news/bsi-a5-ai-audit-framework-55-oscal-controls-isae-3000-c5), A5 defines 55 machine-readable controls: 53 in the Horizontal Trustworthiness Core Module and 2 in the Cloud Infrastructure Operations Module.',
+          },
+          {
+            type: 'figure',
+            id: 'byoc-audit-controls-chart',
+            alt: 'Horizontal bar chart of the 55 OSCAL 1.2.3 controls in BSI A5 v1.0 across core lifecycle domains and the two C5-linked cloud infrastructure controls.',
+            caption:
+              'BSI A5 v1.0 places 25 of 53 core controls (47.2 percent) in Governance, Compliance and Scope, 14 (26.4 percent) in Operation, Performance and Supervision, 11 (20.8 percent) in Design, Engineering and Integration, 3 single-control domains for Deployment, Verification, and Retirement, and 2 cloud infrastructure controls (GCS.2.5 and GCS.2.6) linked to BSI C5.',
+            source: 'BSI A5 v1.0 portal and OSCAL 1.2.3 catalog breakdown (i10X, 23 December 2026)',
+          },
+          {
+            type: 'p',
+            text: 'The two cloud controls, GCS.2.5 and GCS.2.6, require operators to document evidence of the underlying cloud service security and prove compliance with the complementary user-entity controls in their cloud provider C5 audit reports. An enterprise deploying BYOC AI in the EU, US, or UK has to show who controls encryption keys, what paths exist into the account, and where operational monitoring and audit logs live.',
+          },
+        ],
+      },
+      {
+        id: 'four-checks-for-cisos',
+        heading: 'Which four controls separate vendor-managed BYOC from an isolated in-account deploy?',
+        answer:
+          'Security reviewers should verify KMS key-policy exclusion, no inbound vendor path, pre-search permission filtering, and customer-owned audit logs.',
+        blocks: [
+          {
+            type: 'p',
+            text: 'AWS KMS enforces access through the key policy attached to each customer-managed key. As documented in [AWS KMS key access and permissions](https://docs.aws.amazon.com/kms/latest/developerguide/control-access.html) and [cross-account key policy guidance](https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-modifying-external-accounts.html), an external account cannot use a customer KMS key unless the key policy explicitly grants it permission. Keeping vendor staff and principals out of the key policy turns a policy claim into a cryptographic boundary.',
+          },
+          {
+            type: 'figure',
+            id: 'byoc-boundary-comparison',
+            alt: 'Two-column comparison inside a customer cloud account: vendor-managed BYOC with an external control plane versus an isolated in-account deployment with no vendor path in and KMS key-policy exclusion.',
+            caption:
+              'Left: a typical vendor-managed BYOC setup where a vendor control plane manages authentication, configuration, or keys outside the VPC. Right: the Enclave posture from getenclave.ai/security, where one deployable runs inside the customer AWS account next to customer object storage, KMS keys (with Enclave staff kept out of the key policy), Postgres, and the customer-approved model, with no vendor path in.',
+            source: 'Enclave Labs security page (getenclave.ai/security) and AWS KMS key policy model',
+          },
+          {
+            type: 'table',
+            caption: 'Security review checklist for BYOC AI architectures',
+            head: ['Control', 'Vendor-managed BYOC', 'Isolated in-account posture (Enclave)'],
+            rows: [
+              [
+                'Vendor path into account',
+                'Vendor control plane coordinates configuration, auth, or management jobs',
+                'One deployable inside your AWS account; Enclave Labs sits outside the perimeter with no path in',
+              ],
+              [
+                'KMS encryption keys',
+                'Customer-managed key where a vendor role or service may still hold decrypt rights',
+                'Keys stay in your KMS; Enclave staff are kept out of your key policy',
+              ],
+              [
+                'Model calls',
+                'Routed through a vendor gateway or shared endpoint',
+                'Sent only to the model your company approved in your own Amazon Bedrock, Azure OpenAI, or Vertex AI account',
+              ],
+              [
+                'Permissions and audit logs',
+                'Audit trail split between vendor control plane and customer cloud',
+                'Access rules filter before search; tamper-evident audit records stay in your database and your logs',
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: 'how-enclave-and-ontos-run',
+        heading: 'How do Enclave and Ontos enforce this boundary?',
+        answer:
+          'Enclave runs as one deployable inside your AWS account today, with your KMS keys and audit logs in your account, and moves along the same architecture toward on-prem and air-gapped installs.',
+        blocks: [
+          {
+            type: 'p',
+            text: 'As documented on the [Enclave security page](/security), Enclave runs inside your AWS account today next to your object storage, KMS keys, Postgres database, and the model your company approved in your own Amazon Bedrock, Azure OpenAI, or Vertex AI account. Source documents, the index, access rules, encryption keys, queries, answers, and audit logs stay in your environment. Enclave staff are kept out of your KMS key policy, and Enclave Labs has no path in. GCP and Azure support, on-prem deployment in your own data center with design partners, local models on your own GPUs, and a fully air-gapped offline install are later steps, not what ships today.',
+          },
+          {
+            type: 'p',
+            text: 'For teams building their own in-VPC knowledge graph, [Ontos](https://github.com/Enclave-Labs-Inc/Ontos) (Apache-2.0, `pip install enclave-ontos`) runs inside the customer VPC, tracks provenance and bitemporal validity on every fact, enforces permissions before search, and verifies its local audit chain with `ontos audit verify`.',
+          },
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: 'Does BYOC mean the AI vendor cannot reach my data?',
+        a: 'Not automatically. A BYOC product can keep raw files in your VPC while still running a vendor control plane with access to configuration, telemetry, or encryption keys. Security teams need to check the inbound network path and the KMS key policy.',
+      },
+      {
+        q: 'What is the difference between a BYOC control plane and data plane?',
+        a: 'The data plane runs in your cloud account and holds documents, indexes, and queries. The control plane manages authentication, configuration, upgrades, and telemetry, and in many BYOC products it still runs in the vendor cloud.',
+      },
+      {
+        q: 'How does Germany BSI A5 v1.0 affect BYOC AI deployments?',
+        a: 'BSI A5 v1.0 defines 55 machine-readable OSCAL 1.2.3 controls for ISAE 3000 AI audits. Its two cloud infrastructure controls, GCS.2.5 and GCS.2.6, require operators to document cloud security evidence and prove compliance with complementary user-entity controls from BSI C5 audit reports.',
+      },
+      {
+        q: 'Where does Enclave run today, and which model endpoints does it use?',
+        a: 'Today Enclave deploys into your own AWS account and sends model calls only to the model your company approved in your own Amazon Bedrock, Azure OpenAI, or Vertex AI account. On-prem deployment, local GPUs, and fully air-gapped installs are later roadmap steps.',
+      },
+    ],
+    sources: [
+      BSI_A5_PORTAL,
+      I10X_BSI_A5,
+      LANGSMITH_BYOC_2026,
+      PINECONE_BYOC_2026,
+      AWS_KMS_EXTERNAL,
+      AWS_KMS_ACCESS,
+      ONTOS_REPO,
     ],
   },
 ]
